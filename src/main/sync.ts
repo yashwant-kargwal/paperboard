@@ -7,10 +7,11 @@
 
 import { randomUUID } from 'node:crypto'
 import { existsSync, mkdirSync, renameSync, statSync, writeFileSync } from 'node:fs'
-import { readFile, rename, stat, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { hostname } from 'node:os'
-import { join } from 'node:path'
-import type { BackupData, SyncStatus } from '@shared/types'
+import { basename, dirname, extname, join, resolve } from 'node:path'
+import { SYNC_BOOKS_DIR, SYNC_PDF_PREFIX, syncPdfName } from '@shared/sync-pdf'
+import type { BackupData, Book, SyncStatus } from '@shared/types'
 import { backup as validateBackup, isObject } from '@shared/validate'
 import type { Repos } from './db'
 
@@ -45,6 +46,8 @@ export interface FolderSyncDeps {
   /** Another computer's data was imported: reload every window. */
   onImported: () => void
   onStatus: (s: SyncStatus) => void
+  /** Books' PDF paths changed (their PDFs were copied into the sync folder). */
+  onBooksChanged?: () => void
   clock?: () => Date
   deviceName?: string
 }
@@ -110,6 +113,8 @@ export class FolderSync {
    * is written there.
    */
   async choose(folder: string): Promise<SyncStatus> {
+    // PDFs in the old folder: point at them directly, so they are copied into the new one.
+    if (this.state.folder && resolve(this.state.folder) !== resolve(folder)) this.releasePdfs(this.state.folder)
     this.update({
       folder,
       seen: null,
@@ -122,6 +127,7 @@ export class FolderSync {
   }
 
   stop(): SyncStatus {
+    if (this.state.folder) this.releasePdfs(this.state.folder)
     if (this.debounce) clearTimeout(this.debounce)
     this.debounce = null
     this.update({ folder: null, seen: null, dirty: false, last_error: null, last_sync: null, last_conflict: null })
@@ -160,7 +166,94 @@ export class FolderSync {
     }
   }
 
+  /** The full path of a book's PDF on this computer (a "sync:" name is looked up in the sync folder). */
+  resolvePdf(path: string | null): string | null {
+    const name = syncPdfName(path)
+    if (name === null) return path
+    return this.state.folder ? join(this.state.folder, SYNC_BOOKS_DIR, name) : null
+  }
+
+  /** While syncing, copies one book's PDF into the sync folder right away. Returns the book as it is now. */
+  async adoptBook(id: number): Promise<Book | null> {
+    const book = this.deps.repos.books.get(id)
+    if (book && this.state.folder) {
+      try {
+        await this.adopt(this.state.folder, book)
+      } catch (err) {
+        this.update({ last_error: err instanceof Error ? err.message : String(err) })
+      }
+    }
+    return this.deps.repos.books.get(id)
+  }
+
   /* ---------------- internals ---------------- */
+
+  /**
+   * Copies every book's PDF that is on this computer into the sync folder. A PDF that cannot be
+   * copied (disk full, file locked) is tried again at the next sync; the rest still sync.
+   */
+  private async adoptPdfs(folder: string): Promise<{ changed: number; error: string | null }> {
+    let changed = 0
+    let error: string | null = null
+    for (const book of this.deps.repos.books.list()) {
+      try {
+        if (await this.adopt(folder, book)) changed++
+      } catch (err) {
+        error ??= err instanceof Error ? err.message : String(err)
+      }
+    }
+    return { changed, error }
+  }
+
+  /**
+   * Copies a book's PDF into <folder>/Paperboard-books (the original stays where it is) and makes
+   * the book point at the copy. A file that is already there with the same size is reused.
+   */
+  private async adopt(folder: string, book: Book): Promise<boolean> {
+    const src = book.file_path
+    if (!src || syncPdfName(src) !== null) return false
+    const dir = join(folder, SYNC_BOOKS_DIR)
+    let size: number
+    try {
+      const st = await stat(src)
+      if (!st.isFile()) return false
+      size = st.size
+    } catch {
+      return false // not on this computer (e.g. a path from another computer)
+    }
+    let name: string
+    if (resolve(dirname(src)) === resolve(dir)) {
+      name = basename(src) // chosen from the books folder itself
+    } else {
+      await mkdir(dir, { recursive: true })
+      name = await freeName(dir, basename(src), size)
+      const target = join(dir, name)
+      if (!existsSync(target)) {
+        const tmp = `${target}.${process.pid}.tmp`
+        try {
+          await copyFile(src, tmp)
+          await rename(tmp, target)
+        } catch (err) {
+          await rm(tmp, { force: true })
+          throw err
+        }
+      }
+    }
+    this.deps.repos.books.setFile(book.id, SYNC_PDF_PREFIX + name)
+    return true
+  }
+
+  /** Points books back at full paths in `folder`, for when it stops being the sync folder. */
+  private releasePdfs(folder: string): void {
+    let changed = false
+    for (const book of this.deps.repos.books.list()) {
+      const name = syncPdfName(book.file_path)
+      if (name === null) continue
+      this.deps.repos.books.setFile(book.id, join(folder, SYNC_BOOKS_DIR, name))
+      changed = true
+    }
+    if (changed) this.deps.onBooksChanged?.()
+  }
 
   private run(force = false): Promise<void> {
     if (this.running) return this.running
@@ -176,16 +269,25 @@ export class FolderSync {
     try {
       const file = join(folder, SYNC_FILE)
       const remote = await this.readRemote(file)
+      let imported = false
       if (remote && remote.meta.device !== this.state.device && remote.meta.written_at !== this.state.seen) {
         this.importRemote(folder, remote.data, remote.meta)
-      } else if (this.state.dirty || !remote || force) {
+        imported = true
+      }
+      // PDFs that are only on this computer go into the folder too, so other computers can open them.
+      const pdfs = existsSync(folder) ? await this.adoptPdfs(folder) : { changed: 0, error: null }
+      if (pdfs.changed > 0) {
+        this.update({ dirty: true })
+        this.deps.onBooksChanged?.()
+      }
+      if (imported ? this.state.dirty : this.state.dirty || !remote || force) {
         if (!existsSync(folder)) throw new Error(`Folder not found: ${folder}`)
         const { text, meta } = this.serialize()
         await writeFile(`${file}.tmp`, text, 'utf8')
         await rename(`${file}.tmp`, file)
         this.update({ seen: meta.written_at, dirty: false })
       }
-      this.update({ last_sync: this.clock().toISOString(), last_error: null })
+      this.update({ last_sync: this.clock().toISOString(), last_error: pdfs.error })
     } catch (err) {
       this.update({ last_error: err instanceof Error ? err.message : String(err) })
     }
@@ -236,6 +338,25 @@ export class FolderSync {
   private save(): void {
     this.deps.repos.settings.setRaw(STATE_KEY, this.state)
   }
+}
+
+/**
+ * A file name in `dir` for a PDF of `size` bytes: `name` itself if it is free or already holds a file
+ * of that size (the same PDF, copied before), otherwise "name (2).pdf", "name (3).pdf", ...
+ */
+async function freeName(dir: string, name: string, size: number): Promise<string> {
+  const ext = extname(name)
+  const stem = name.slice(0, name.length - ext.length)
+  for (let n = 1; n < 1000; n++) {
+    const candidate = n === 1 ? name : `${stem} (${n})${ext}`
+    try {
+      const st = await stat(join(dir, candidate))
+      if (st.isFile() && st.size === size) return candidate
+    } catch {
+      return candidate
+    }
+  }
+  throw new Error(`Too many files named ${name} in ${dir}`)
 }
 
 /** True if `folder` exists and is a directory. */

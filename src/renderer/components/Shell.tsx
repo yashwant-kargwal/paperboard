@@ -1,5 +1,5 @@
 import { formatCountdown } from '@shared/date'
-import { APP_PAGES, type AppPage, type Page } from '@shared/types'
+import { APP_PAGES, type Page, type TabPage } from '@shared/types'
 import { useCountdown, useNow } from '../hooks/useNow'
 import { useI18n } from '../i18n'
 import { useData } from '../store/data'
@@ -117,31 +117,29 @@ export function StatusBar(): React.JSX.Element {
 
 /* ---------------- Tab bar ---------------- */
 
-const TABS: {
-  page: Exclude<Page, 'settings' | AppPage>
-  key: string
-  Icon: (p: { size?: number }) => React.JSX.Element
-}[] = [
-  { page: 'clock', key: '1', Icon: ClockIcon },
-  { page: 'tasks', key: '2', Icon: TasksIcon },
-  { page: 'calendar', key: '3', Icon: CalendarIcon },
-  { page: 'notes', key: '4', Icon: NotesIcon },
-  { page: 'focus', key: '5', Icon: FocusIcon },
-  { page: 'progress', key: '6', Icon: ProgressIcon },
-  { page: 'apps', key: '7', Icon: AppsIcon }
-]
+const TAB_ICONS: Record<TabPage, (p: { size?: number }) => React.JSX.Element> = {
+  clock: ClockIcon,
+  tasks: TasksIcon,
+  calendar: CalendarIcon,
+  notes: NotesIcon,
+  focus: FocusIcon,
+  progress: ProgressIcon,
+  apps: AppsIcon
+}
 
-/** The mini apps belong to the Apps tab. */
 /** Pages that belong to the Apps tab: the mini apps, and the PDF reader opened from Reading. */
 const isAppPage = (p: Page): boolean => p === 'reader' || (APP_PAGES as readonly Page[]).includes(p)
 
 export function TabBar(): React.JSX.Element {
   const page = useUi((s) => s.page)
   const pageTurn = useData((s) => s.settings.pageTurn)
+  const order = useData((s) => s.settings.tabOrder)
   const { t } = useI18n()
   return (
     <nav aria-label={t('tabs.label')} className="grid h-16 shrink-0 grid-cols-7 border-t-2 border-ink bg-paper">
-      {TABS.map(({ page: p, key, Icon }, i) => {
+      {order.map((p, i) => {
+        const Icon = TAB_ICONS[p]
+        const key = String(i + 1)
         const active = page === p || (p === 'apps' && isAppPage(page))
         const label = t(`page.${p}`)
         return (

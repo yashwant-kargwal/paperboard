@@ -404,6 +404,12 @@ input[type='radio'].box:checked {
   filter: grayscale(1) invert(0.89);
   mix-blend-mode: normal;
 }
+/* "Original look": the PDF's own colours, untouched by the theme. */
+.pdf-original .pdf-canvas,
+:root[data-theme='night'] .pdf-original .pdf-canvas {
+  filter: none;
+  mix-blend-mode: normal;
+}
 .pdf-highlight {
   fill: var(--pb-ink);
   fill-opacity: 0.2;
@@ -489,4 +495,23 @@ input[type='radio'].box:checked {
 }
 .textLayer.selecting .endOfContent {
   top: 0;
+}
+
+/* E-paper ghosting (see lib/ghost.ts): a fading copy of the previous page, above the page and
+   below the refresh flash. Multiply keeps it looking like ink left in the paper. */
+.ghost-layer {
+  position: fixed;
+  z-index: 40;
+  overflow: hidden;
+  pointer-events: none;
+  background: transparent;
+  mix-blend-mode: multiply;
+  filter: blur(0.4px) grayscale(1);
+}
+.ghost-layer * {
+  animation: none !important;
+  transition: none !important;
+}
+:root[data-theme='night'] .ghost-layer {
+  mix-blend-mode: screen;
 }

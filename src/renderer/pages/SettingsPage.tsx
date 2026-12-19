@@ -1,8 +1,18 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { htmlLang, LANGUAGE_NAMES, LOCALE_CODES, type MessageKey } from '@shared/i18n'
 import { ALL_DAY_ASK, ALL_DAY_REMIND } from '@shared/progress'
-import type { AppInfo, LanguageSetting, Settings, Subscription, Typeface, UpdateStatus } from '@shared/types'
-import { Segmented, type SegmentOption } from '../components/Controls'
+import {
+  APP_PAGES,
+  TAB_PAGES,
+  type AppInfo,
+  type LanguageSetting,
+  type Settings,
+  type Subscription,
+  type Typeface,
+  type UpdateStatus,
+  type ValueSettingKey
+} from '@shared/types'
+import { ReorderList, Segmented, type SegmentOption } from '../components/Controls'
 import { useNow } from '../hooks/useNow'
 import { useI18n, type I18n } from '../i18n'
 import { api, call } from '../lib/api'
@@ -45,7 +55,7 @@ function Row({
   )
 }
 
-function SettingControl<K extends keyof Settings>({
+function SettingControl<K extends ValueSettingKey>({
   name,
   label,
   options
@@ -234,6 +244,44 @@ function SubscriptionRow({ sub }: { sub: Subscription }): React.JSX.Element {
 }
 
 /** Sync folder: a folder that OneDrive / Google Drive / Dropbox keeps the same on every computer. */
+/** The order of the tabs and of the Apps tab's tiles. */
+function LayoutGroup(): React.JSX.Element {
+  const { t } = useI18n()
+  const tabOrder = useData((s) => s.settings.tabOrder)
+  const appOrder = useData((s) => s.settings.appOrder)
+  const isDefault = tabOrder.join() === TAB_PAGES.join() && appOrder.join() === APP_PAGES.join()
+  return (
+    <Group title={t('settings.layout')}>
+      <Row label={t('set.tabOrder')} description={t('set.tabOrderDesc')}>
+        <ReorderList
+          label={t('set.tabOrder')}
+          items={tabOrder}
+          name={(p) => t(`page.${p}`)}
+          onChange={(next) => void updateSettings({ tabOrder: next })}
+        />
+      </Row>
+      <Row label={t('set.appOrder')} description={t('set.appOrderDesc')}>
+        <ReorderList
+          label={t('set.appOrder')}
+          items={appOrder}
+          name={(p) => t(`page.${p}`)}
+          onChange={(next) => void updateSettings({ appOrder: next })}
+        />
+      </Row>
+      <Row label={t('order.reset')} description={t('order.resetDesc')}>
+        <button
+          type="button"
+          className="btn btn-sm min-w-56"
+          disabled={isDefault}
+          onClick={() => void updateSettings({ tabOrder: [...TAB_PAGES], appOrder: [...APP_PAGES] })}
+        >
+          {t('order.reset')}
+        </button>
+      </Row>
+    </Group>
+  )
+}
+
 function SyncGroup(): React.JSX.Element {
   const { t, fmt } = useI18n()
   const st = useData((s) => s.sync)
@@ -293,6 +341,7 @@ function SyncGroup(): React.JSX.Element {
         </div>
       </Row>
       <p className="py-3 text-sm text-gray-3">{t('sync.how')}</p>
+      <p className="pb-3 text-sm text-gray-3">{t('sync.books')}</p>
     </Group>
   )
 }
@@ -485,7 +534,8 @@ export function SettingsPage(): React.JSX.Element {
     ['Enter / Esc', t('shortcut.edit')],
     ['← / →', t('shortcut.readerPages')],
     ['+ / − / 0', t('shortcut.readerZoom')],
-    ['V / H / P / T / E', t('shortcut.readerTools')]
+    ['V / H / P / T / E', t('shortcut.readerTools')],
+    ['O', t('shortcut.readerLook')]
   ]
 
   return (
@@ -555,7 +605,20 @@ export function SettingsPage(): React.JSX.Element {
             ]}
           />
         </Row>
+        <Row label={t('set.ghosting')} description={t('set.ghostingDesc')}>
+          <SettingControl
+            name="ghosting"
+            label={t('set.ghosting')}
+            options={[
+              { value: 'off', label: t('common.off') },
+              { value: 'light', label: t('ghost.light') },
+              { value: 'strong', label: t('ghost.strong') }
+            ]}
+          />
+        </Row>
       </Group>
+
+      <LayoutGroup />
 
       <Group title={t('settings.clock')}>
         <Row label={t('set.clockFace')} description={t('set.clockFaceDesc')}>
@@ -664,6 +727,16 @@ export function SettingsPage(): React.JSX.Element {
               value: c,
               label: `${fmt.currencySymbol(c)} ${c}`
             }))}
+          />
+        </Row>
+        <Row label={t('set.pdfLook')} description={t('set.pdfLookDesc')}>
+          <SettingControl
+            name="pdfLook"
+            label={t('set.pdfLook')}
+            options={[
+              { value: 'app', label: t('pdfLook.app') },
+              { value: 'original', label: t('pdfLook.original') }
+            ]}
           />
         </Row>
       </Group>

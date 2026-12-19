@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import type { Priority } from '@shared/types'
+import { moveItem } from '@shared/order'
 import { useI18n } from '../i18n'
-import { CheckIcon } from './Icons'
+import { CheckIcon, ChevronIcon } from './Icons'
 
 /* ---------------- Segmented control ---------------- */
 
@@ -133,5 +134,61 @@ export function SectionTitle({ children, aside }: { children: ReactNode; aside?:
       <h2 className="label-caps text-ink">{children}</h2>
       {aside && <span className="text-sm text-gray-3">{aside}</span>}
     </div>
+  )
+}
+
+/* ---------------- Reorder list ---------------- */
+
+interface ReorderListProps<T extends string> {
+  label: string
+  items: readonly T[]
+  name: (item: T) => string
+  onChange: (next: T[]) => void
+}
+
+/** A numbered list whose items move up and down with buttons. */
+export function ReorderList<T extends string>({
+  label,
+  items,
+  name,
+  onChange
+}: ReorderListProps<T>): React.JSX.Element {
+  const { t } = useI18n()
+  return (
+    <ol aria-label={label} className="w-72 border-2 border-ink">
+      {items.map((item, i) => (
+        <li
+          key={item}
+          className={`flex min-h-11 items-center justify-between gap-2 ps-3 ${i > 0 ? 'border-t border-gray-1' : ''}`}
+        >
+          <span className="truncate">
+            <span className="tnum me-2 font-sans text-sm text-gray-3">{i + 1}</span>
+            {name(item)}
+          </span>
+          <span className="flex shrink-0">
+            <button
+              type="button"
+              className="icon-btn disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-current"
+              disabled={i === 0}
+              aria-label={t('order.earlier', { name: name(item) })}
+              title={t('order.earlier', { name: name(item) })}
+              onClick={() => onChange(moveItem(items, i, -1))}
+            >
+              <ChevronIcon dir="up" size={18} />
+            </button>
+            <button
+              type="button"
+              className="icon-btn disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-current"
+              disabled={i === items.length - 1}
+              aria-label={t('order.later', { name: name(item) })}
+              title={t('order.later', { name: name(item) })}
+              onClick={() => onChange(moveItem(items, i, 1))}
+            >
+              <ChevronIcon dir="down" size={18} />
+            </button>
+          </span>
+        </li>
+      ))}
+    </ol>
   )
 }

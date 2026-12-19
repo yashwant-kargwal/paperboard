@@ -43,6 +43,7 @@ Also included:
   remembered, and it opens at the page you left it on. You can:
   - turn pages, zoom (`+` `−`, `Ctrl` + wheel, `0` fits the page) and show two pages side by side
     like a book;
+  - switch between the app's grey ink and the PDF's original look (`O`, or **Settings → Apps → PDF look**);
   - highlight words with the highlighter (or drag a box on scanned pages without text);
   - draw with the pen, put notes on the page, write a comment on any highlight or drawing, and
     erase with Undo.
@@ -59,7 +60,11 @@ Also included:
   Paperboard runs (also in the tray).
 - **Weekly review:** a notification with the week's numbers on Sunday evening.
 - **Sync folder:** choose a folder that OneDrive, Google Drive or Dropbox keeps in sync, and two
-  computers share the same data (see [Sync folder](#sync-folder)).
+  computers share the same data, book PDFs included (see [Sync folder](#sync-folder)).
+- **Layout:** put the tabs and the Apps tab's tiles in your own order (**Settings → Layout**, or
+  _Arrange_ on the Apps tab). Keys `1`–`7` follow the tab order.
+- **Ghosting:** an optional faint trace of the previous screen that fades after each refresh, like
+  real e-paper (**Settings → Refresh → Ghosting**: Off, Light, Strong).
 - **Mini clock:** a small always-on-top window with the time, the focus timer and the next event (`M`).
 - **Auto-update** from GitHub Releases in the installed app, and GitHub Actions for CI and releases.
 
@@ -144,6 +149,7 @@ In the PDF reader:
 | `+` `−` / `0`           | Zoom in / out, fit the page                      |
 | `V` `H` `P` `T` `E`     | Select, highlighter, pen, note, eraser           |
 | `B`                     | Two pages side by side, like a book              |
+| `O`                     | Original look / the app's grey ink               |
 | `L`                     | List of highlights and notes                     |
 | `Esc`                   | Close a note; back to the reading list           |
 
@@ -163,8 +169,10 @@ your other computer.
   `Paperboard-conflict-<computer>-<time>.json` in the same folder. You can import that file from
   **Settings → Data → Import** if you need it.
 - Don't use both computers at the same moment.
-- A PDF's location is remembered per path. On the other computer the reader asks you to
-  _Find the file…_ unless the PDF is at the same path there.
+- Book PDFs are copied into a `Paperboard-books` folder inside the sync folder (the originals stay
+  where they are), and the books then point at those copies. The other computer opens them from its
+  own copy of the folder, wherever the cloud drive keeps it. A PDF added while syncing is copied
+  right away. When you stop syncing, books point at the files in that folder again.
 
 ## Languages (i18n)
 
@@ -343,8 +351,10 @@ Switching pages runs an e-paper style refresh (`src/renderer/store/ui.ts`):
 3. The overlay is removed.
 
 Only one page component is ever mounted. The page container is keyed by the page, so it is recreated
-(and scrolled to the top) on every switch. There is no afterimage layer, no keep-alive cache and no
-opacity on page wrappers, so nothing of the previous page can show through.
+(and scrolled to the top) on every switch. There is no keep-alive cache and no opacity on page
+wrappers, so nothing of the previous page can show through. The optional **Ghosting** setting (off by
+default) is a separate picture: a copy of the old page laid above the new one, hidden from screen
+readers, taking no clicks, and fading away within two seconds.
 
 **Settings → Page turn** switches between Full flash, Partial (one 70 ms light-gray overlay) and
 Instant. Small in-page actions (ticking a task, opening a note) never flash; changing the month uses
@@ -400,7 +410,8 @@ If the app shows "could not open its database" or an error mentioning `NODE_MODU
 - Event notifications, quick add and the weekly review need the app running (open or in the tray);
   they do not start the app.
 - The sync folder replaces data instead of merging it (see [Sync folder](#sync-folder)).
-- The PDF reader shows PDFs in grayscale, like the rest of the app. It cannot open password-protected
+- The PDF reader shows PDFs in grayscale, like the rest of the app, unless you switch to the original
+  look. It cannot open password-protected
   PDFs, and its highlights, drawings and notes stay in Paperboard: they are not saved into the PDF
   file, so other PDF readers do not show them.
 - The date and time inputs use the system's native pickers, whose pop-ups follow the OS style.

@@ -1,4 +1,4 @@
-import { mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { _electron as electron, expect, test, type ElectronApplication, type Page } from '@playwright/test'
@@ -565,4 +565,107 @@ test('a PDF opens as a book, and its highlights, drawings and notes are kept', a
   await expect(page.getByRole('button', { name: 'Find the file…' })).toBeVisible()
   renameSync(`${file}.moved`, file)
   await page.keyboard.press('Escape')
+})
+
+test('the reader switches between the app look and the PDF’s original look', async () => {
+  await blur()
+  await page.keyboard.press('7')
+  await page.getByTestId('app-tile-reading').click()
+  await expectOnlyPage('reading')
+  await page.getByTestId('book-row').filter({ hasText: 'Sea Stories' }).getByTestId('read-book').click()
+  await expectOnlyPage('reader')
+  const canvas = page.getByTestId('pdf-page').locator('canvas')
+  await expect(page.getByTestId('reader-page')).toHaveAttribute('data-look', 'app')
+  expect(await canvas.evaluate((c) => getComputedStyle(c).filter)).toContain('grayscale')
+  await page.keyboard.press('o')
+  await expect(page.getByTestId('reader-page')).toHaveAttribute('data-look', 'original')
+  await expect(page.getByTestId('reader-look')).toHaveAttribute('aria-pressed', 'true')
+  expect(await canvas.evaluate((c) => getComputedStyle(c).filter)).toBe('none')
+  await page.getByTestId('reader-look').click()
+  await expect(page.getByTestId('reader-page')).toHaveAttribute('data-look', 'app')
+  await page.keyboard.press('Escape')
+  await expectOnlyPage('reading')
+})
+
+test('with a sync folder, book PDFs are copied there and still open', async () => {
+  const folder = mkdtempSync(join(tmpdir(), 'paperboard-sync-'))
+  try {
+    await app.evaluate(({ dialog }, path) => {
+      dialog.showOpenDialog = (async () => ({ canceled: false, filePaths: [path] })) as typeof dialog.showOpenDialog
+    }, folder)
+    await blur()
+    await page.keyboard.press(',')
+    await expectOnlyPage('settings')
+    await page.getByRole('button', { name: 'Choose folder…' }).click()
+    await expect(page.getByTestId('sync-folder')).toHaveText(folder)
+    await expect.poll(() => existsSync(join(folder, 'Paperboard-books', 'Sea Stories.pdf'))).toBe(true)
+
+    await page.keyboard.press('Escape')
+    await blur()
+    await page.keyboard.press('7')
+    await page.getByTestId('app-tile-reading').click()
+    const row = page.getByTestId('book-row').filter({ hasText: 'Sea Stories' })
+    await expect(row).toContainText('in sync folder')
+    await row.getByTestId('read-book').click()
+    await expectOnlyPage('reader')
+    await expect(page.getByTestId('pdf-page').locator('.textLayer')).toContainText('Chapter')
+
+    await page.keyboard.press(',')
+    await page.getByRole('button', { name: 'Stop syncing' }).click()
+    await expect(page.getByTestId('sync-folder')).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    await expectOnlyPage('reader')
+    // After stopping, the book points at the file in the old folder, which still opens.
+    await expect(page.getByTestId('pdf-page').first().locator('.textLayer')).toContainText('Chapter')
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
+  }
+})
+
+test('tabs and apps can be put in another order', async () => {
+  await blur()
+  await page.keyboard.press(',')
+  await expectOnlyPage('settings')
+  await page.getByRole('button', { name: 'Move Apps earlier' }).click()
+  await expect(page.locator('nav button').nth(5)).toContainText('Apps')
+  // Number keys follow the new order.
+  await blur()
+  await page.keyboard.press('6')
+  await expectOnlyPage('apps')
+
+  await page.getByTestId('apps-arrange').click()
+  await page.getByRole('button', { name: 'Move Habits later' }).click()
+  await page.getByTestId('apps-arrange').click()
+  const tiles = await page
+    .locator('[data-testid^="app-tile-"]')
+    .evaluateAll((els) => els.map((e) => e.getAttribute('data-testid')))
+  expect(tiles.slice(0, 2)).toEqual(['app-tile-journal', 'app-tile-habits'])
+
+  await blur()
+  await page.keyboard.press(',')
+  await page.getByRole('button', { name: 'Reset order' }).click()
+  await expect(page.locator('nav button').nth(6)).toContainText('Apps')
+  await page.keyboard.press('Escape')
+  await expectOnlyPage('apps')
+})
+
+test('ghosting leaves a fading copy of the last page', async () => {
+  await blur()
+  await page.keyboard.press(',')
+  await expectOnlyPage('settings')
+  await page.getByRole('group', { name: 'Ghosting' }).getByRole('button', { name: 'Strong' }).click()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.ghost-layer')).toHaveCount(1)
+  await expect(page.locator('main[data-page="apps"]')).toBeVisible()
+  await expect(page.locator('.ghost-layer')).toHaveAttribute('aria-hidden', 'true')
+  await expect(page.locator('.ghost-layer [data-testid]')).toHaveCount(0)
+  // It fades away on its own.
+  await expect(page.locator('.ghost-layer')).toHaveCount(0, { timeout: 5000 })
+
+  await page.keyboard.press(',')
+  await expectOnlyPage('settings')
+  await page.getByRole('group', { name: 'Ghosting' }).getByRole('button', { name: 'Off' }).click()
+  await page.keyboard.press('Escape')
+  await expectOnlyPage('apps')
+  await expect(page.locator('.ghost-layer')).toHaveCount(0)
 })

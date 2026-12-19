@@ -3,6 +3,7 @@ import { basename } from 'node:path'
 import { app, BrowserWindow, dialog, ipcMain, shell, type IpcMainInvokeEvent, type WebContents } from 'electron'
 import { toISODate } from '@shared/date'
 import { parseIcs, serializeIcs } from '@shared/ics'
+import { pdfFileName } from '@shared/sync-pdf'
 import type {
   IcsImportResult,
   IpcChannel,
@@ -114,9 +115,9 @@ async function isPdfFile(file: string): Promise<boolean> {
  * Reads a book's PDF for the reader. Only files that are PDFs are read, whatever path is stored
  * (a path can also arrive in a backup or a sync file).
  */
-export async function readBookPdf(filePath: string | null): Promise<PdfReadResult> {
-  if (!filePath) return { ok: false, reason: 'none', name: null }
-  const name = basename(filePath)
+export async function readBookPdf(filePath: string | null, shownName?: string): Promise<PdfReadResult> {
+  if (!filePath) return { ok: false, reason: 'none', name: shownName || null }
+  const name = shownName || basename(filePath)
   let size: number
   try {
     const st = await stat(filePath)
@@ -328,13 +329,20 @@ export function registerIpc(deps: IpcDeps): void {
       basename(file)
         .replace(/\.pdf$/i, '')
         .slice(0, 500) || basename(file)
-    const book = target === null ? repos.books.createFromFile(title, file) : repos.books.setFile(target, file)
+    let book = target === null ? repos.books.createFromFile(title, file) : repos.books.setFile(target, file)
+    // While syncing, the PDF is copied into the sync folder now, so other computers can open it.
+    if (deps.folderSync.status().folder) book = (await deps.folderSync.adoptBook(book.id)) ?? book
     return changed(this, book)
   })
   handle('books:readPdf', async (bookId) => {
     const book = repos.books.get(v.id(bookId))
     if (!book) throw new Error(`Book ${bookId} not found`)
-    return readBookPdf(book.file_path)
+    if (!book.file_path) return readBookPdf(null)
+    const name = pdfFileName(book.file_path)
+    const full = deps.folderSync.resolvePdf(book.file_path)
+    // A PDF in a sync folder, but no sync folder is set on this computer.
+    if (!full) return { ok: false, reason: 'missing', name }
+    return readBookPdf(full, name)
   })
   handle('books:unlinkPdf', function (bookId) {
     return changed(this, repos.books.setFile(v.id(bookId), null))

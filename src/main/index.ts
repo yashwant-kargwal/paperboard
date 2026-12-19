@@ -201,7 +201,8 @@ function start(): void {
       broadcast('data:changed', null)
       void cs.syncAll()
     },
-    onStatus: (status) => broadcast('sync:status', status)
+    onStatus: (status) => broadcast('sync:status', status),
+    onBooksChanged: () => broadcast('data:changed', null)
   })
   folderSync = fs
 

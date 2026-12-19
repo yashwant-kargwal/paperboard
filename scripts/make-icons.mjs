@@ -95,6 +95,30 @@ function write(rel, buf) {
   console.log('wrote', rel, buf.length, 'bytes')
 }
 
+/** A Windows .ico holding PNG images (allowed since Windows Vista), each drawn at its own size. */
+function ico(sizes) {
+  const images = sizes.map((size) => render(size, { transparentOutside: true }))
+  const header = Buffer.alloc(6)
+  header.writeUInt16LE(0, 0) // reserved
+  header.writeUInt16LE(1, 2) // type: icon
+  header.writeUInt16LE(images.length, 4)
+  let offset = 6 + 16 * images.length
+  const entries = images.map((img, i) => {
+    const e = Buffer.alloc(16)
+    e[0] = sizes[i] >= 256 ? 0 : sizes[i] // 0 means 256
+    e[1] = sizes[i] >= 256 ? 0 : sizes[i]
+    e.writeUInt16LE(1, 4) // colour planes
+    e.writeUInt16LE(32, 6) // bits per pixel
+    e.writeUInt32LE(img.length, 8)
+    e.writeUInt32LE(offset, 12)
+    offset += img.length
+    return e
+  })
+  return Buffer.concat([header, ...entries, ...images])
+}
+
 write('build/icon.png', render(512, { transparentOutside: true }))
+// The .exe, the installer and the desktop shortcut use this; every size is drawn sharp on its own.
+write('build/icon.ico', ico([16, 20, 24, 32, 40, 48, 64, 96, 128, 256]))
 write('resources/icon.png', render(256, { transparentOutside: true }))
 write('resources/tray.png', render(32, { transparentOutside: true }))

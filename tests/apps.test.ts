@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import Database from 'better-sqlite3'
@@ -10,7 +10,9 @@ import { FolderSync, SYNC_FILE } from '../src/main/sync'
 import { FocusTimer } from '../src/main/timer'
 import { bestStreak, checksByHabit, habitStreak, weekEnding } from '@shared/habits'
 import { createTranslator, parseAmount } from '@shared/i18n'
+import { moveItem } from '@shared/order'
 import { focusByTask, summarize } from '@shared/progress'
+import { pdfFileName, SYNC_BOOKS_DIR, syncPdfName } from '@shared/sync-pdf'
 import { childrenByParent, filterTasks, nextDueDate, taskTags, titleWithoutTags, upNext } from '@shared/tasks'
 import type { ProgressData, Task } from '@shared/types'
 import * as v from '@shared/validate'
@@ -501,5 +503,86 @@ describe('sync folder', () => {
     await a.sync.choose(dir)
     expect(a.sync.status().last_error).toMatch(/not a Paperboard sync file/)
     a.sync.dispose()
+  })
+
+  it('copies book PDFs into the sync folder so another computer can open them', async () => {
+    let ms = Date.parse('2026-12-10T10:00:00Z')
+    const clock = (): Date => new Date(ms)
+    const a = device('Laptop', clock)
+    const b = device('Desktop', clock)
+    const home = mkdtempSync(join(tmpdir(), 'pb-home-'))
+    try {
+      const pdf = join(home, 'Book.pdf')
+      writeFileSync(pdf, '%PDF-1.4 laptop')
+      const book = a.repos.books.createFromFile('Book', pdf)
+
+      await a.sync.choose(dir)
+      const stored = a.repos.books.get(book.id)!.file_path
+      expect(stored).toBe('sync:Book.pdf')
+      expect(readFileSync(join(dir, SYNC_BOOKS_DIR, 'Book.pdf'), 'utf8')).toBe('%PDF-1.4 laptop')
+      expect(existsSync(pdf)).toBe(true) // the original stays
+      expect(a.sync.resolvePdf(stored)).toBe(join(dir, SYNC_BOOKS_DIR, 'Book.pdf'))
+
+      // The other computer finds the same file in its own copy of the folder.
+      ms += 1000
+      await b.sync.choose(dir)
+      const other = b.repos.books.list()[0]!
+      expect(other.file_path).toBe('sync:Book.pdf')
+      expect(b.sync.resolvePdf(other.file_path)).toBe(join(dir, SYNC_BOOKS_DIR, 'Book.pdf'))
+
+      // A different PDF with the same name gets its own file.
+      const renamed = join(home, 'x')
+      mkdirSync(renamed)
+      const same = join(renamed, 'Book.pdf')
+      writeFileSync(same, '%PDF-1.4 something else entirely')
+      const second = a.repos.books.createFromFile('Other', same)
+      expect((await a.sync.adoptBook(second.id))!.file_path).toBe('sync:Book (2).pdf')
+
+      // Stopping points the books at the files in the folder again.
+      a.sync.stop()
+      expect(a.repos.books.get(book.id)!.file_path).toBe(join(dir, SYNC_BOOKS_DIR, 'Book.pdf'))
+    } finally {
+      a.sync.dispose()
+      b.sync.dispose()
+      rmSync(home, { recursive: true, force: true })
+    }
+  })
+
+  it('never resolves a sync PDF name outside the books folder', () => {
+    expect(syncPdfName('sync:../secret.pdf')).toBeNull()
+    expect(syncPdfName('sync:a\\b.pdf')).toBeNull()
+    expect(syncPdfName('sync:Book.pdf')).toBe('Book.pdf')
+    expect(syncPdfName('C:\\Books\\Book.pdf')).toBeNull()
+    expect(pdfFileName('sync:Book.pdf')).toBe('Book.pdf')
+    expect(pdfFileName('C:\\Books\\Book.pdf')).toBe('Book.pdf')
+  })
+})
+
+describe('layout order settings', () => {
+  it('moves items and keeps every tab and app exactly once', () => {
+    expect(moveItem(['a', 'b', 'c'], 0, 1)).toEqual(['b', 'a', 'c'])
+    expect(moveItem(['a', 'b', 'c'], 0, -1)).toEqual(['a', 'b', 'c'])
+    expect(v.settingsPatch({ appOrder: ['reading', 'reading', 'nope'] }).appOrder).toEqual([
+      'reading',
+      'habits',
+      'journal',
+      'expenses',
+      'countdowns'
+    ])
+    expect(() => v.settingsPatch({ tabOrder: 'clock' })).toThrow()
+    expect(v.settingsPatch({ ghosting: 'strong', pdfLook: 'original' })).toEqual({
+      ghosting: 'strong',
+      pdfLook: 'original'
+    })
+    expect(() => v.settingsPatch({ ghosting: 'huge' })).toThrow()
+  })
+
+  it('stores and reads an order', () => {
+    const d = new Database(':memory:')
+    runMigrations(d)
+    const r = createRepos(d)
+    const order = ['apps', 'clock', 'tasks', 'calendar', 'notes', 'focus', 'progress'] as const
+    expect(r.settings.set({ tabOrder: [...order] }).tabOrder).toEqual(order)
+    expect(createRepos(d).settings.getAll().tabOrder).toEqual(order)
   })
 })

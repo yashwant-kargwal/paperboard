@@ -6,7 +6,6 @@
   "page.focus": "फ़ोकस",
   "page.settings": "सेटिंग्स",
   "page.progress": "प्रगति",
-
   "common.save": "सेव करें",
   "common.cancel": "रद्द करें",
   "common.delete": "हटाएँ",
@@ -25,7 +24,6 @@
   "common.allDay": "पूरा दिन",
   "common.untitled": "बिना शीर्षक",
   "common.noTitle": "(कोई शीर्षक नहीं)",
-
   "rel.inDays.one": "{count} दिन में",
   "rel.inDays.other": "{count} दिन में",
   "rel.daysAgo.one": "{count} दिन पहले",
@@ -34,13 +32,11 @@
   "edited.justNow": "अभी-अभी",
   "edited.minAgo": "{count} मिनट पहले",
   "edited.hoursAgo": "{count} घंटे पहले",
-
   "status.settingsTitle": "सेटिंग्स ( , )",
   "status.timerFocus": "फ़ोकस",
   "status.timerBreak": "ब्रेक",
   "status.timerAria": "{mode} टाइमर, {time} बाकी। फ़ोकस खोलें।",
   "tabs.label": "पन्ने",
-
   "clock.aria": "घड़ी",
   "clock.analogAria": "घड़ी में समय {time}",
   "clock.upNext": "आगे क्या",
@@ -51,7 +47,6 @@
   "clock.focusSessions.one": "{count} फ़ोकस सेशन",
   "clock.focusSessions.other": "{count} फ़ोकस सेशन",
   "clock.noEvents": "आज कोई इवेंट नहीं।",
-
   "task.markDone": "“{title}” को पूरा मार्क करें",
   "task.markNotDone": "“{title}” को अधूरा मार्क करें",
   "priority.high": "ऊँची",
@@ -59,7 +54,6 @@
   "priority.low": "कम",
   "priority.aria": "{name} प्राथमिकता",
   "priority.cycleAria": "{name} प्राथमिकता। बदलने के लिए क्लिक करें।",
-
   "tasks.addLabel": "काम जोड़ें",
   "tasks.placeholder": "नया काम लिखें…",
   "tasks.titleLabel": "काम का नाम",
@@ -85,7 +79,6 @@
   "tasks.summary": "{left} बाकी · {done} पूरे",
   "tasks.clearCompleted": "पूरे काम हटाएँ",
   "tasks.listLabel": "काम",
-
   "toast.deleted": "“{title}” हटाया गया",
   "toast.cleared.one": "{count} पूरा काम हटाया गया",
   "toast.cleared.other": "{count} पूरे काम हटाए गए",
@@ -95,7 +88,6 @@
   "toast.icsImported": "कैलेंडर इम्पोर्ट हुआ: {added} नए, {updated} अपडेट, {skipped} छोड़े गए",
   "toast.icsExported": "कैलेंडर यहाँ सेव हुआ: {path}",
   "toast.occurrenceDeleted": "“{title}” हटाया गया ({scope})",
-
   "calendar.monthLabel": "महीना",
   "calendar.backToToday": "आज पर जाएँ",
   "calendar.prevMonth": "पिछला महीना",
@@ -118,7 +110,6 @@
   "calendar.allDayHint": "पूरे दिन के इवेंट के लिए समय खाली छोड़ें।",
   "calendar.openEvent": "“{title}” खोलें",
   "calendar.repeating": "दोहराता है",
-
   "event.newTitle": "नया इवेंट",
   "event.editTitle": "इवेंट बदलें",
   "event.title": "शीर्षक",
@@ -134,7 +125,6 @@
   "event.statusDone": "पूरा हुआ",
   "event.statusMissed": "पूरा नहीं हुआ",
   "event.markDone": "{date} के “{title}” को पूरा मार्क करें",
-
   "repeat.none": "दोहराना नहीं",
   "repeat.daily": "रोज़",
   "repeat.weeklyOn": "हर हफ़्ते {day} को",
@@ -159,7 +149,6 @@
   "nth.4": "चौथे",
   "nth.5": "पाँचवें",
   "nth.last": "आख़िरी",
-
   "custom.title": "कस्टम दोहराव",
   "custom.every": "हर",
   "custom.unitDay.one": "दिन",
@@ -179,13 +168,11 @@
   "custom.occurrences.one": "बार",
   "custom.occurrences.other": "बार",
   "custom.done": "हो गया",
-
   "scope.editTitle": "दोहराने वाला इवेंट बदलें",
   "scope.deleteTitle": "दोहराने वाला इवेंट हटाएँ",
   "scope.this": "सिर्फ़ यह इवेंट",
   "scope.following": "यह और आगे के सभी इवेंट",
   "scope.all": "सभी इवेंट",
-
   "notes.listLabel": "नोट्स की सूची",
   "notes.new": "नया नोट",
   "notes.none": "अभी कोई नोट नहीं।",
@@ -199,7 +186,6 @@
   "notes.edited": "बदला गया {when}",
   "notes.emptyTitle": "कोई नोट नहीं चुना",
   "notes.emptyHint": "नया नोट बटन से नोट बनाएँ। लिखते-लिखते नोट अपने-आप सेव होते हैं।",
-
   "focus.modeLabel": "टाइमर मोड",
   "focus.focus": "फ़ोकस",
   "focus.short": "छोटा ब्रेक",
@@ -217,7 +203,6 @@
   "focus.cycleAria": "इस राउंड में 4 में से {count} फ़ोकस सेशन",
   "focus.info": "4 फ़ोकस सेशन के बाद लंबा ब्रेक · आज {count} पूरे",
   "focus.lengths": "फ़ोकस {focus} मिनट · छोटा ब्रेक {short} मिनट · लंबा ब्रेक {long} मिनट · शुरू या रोकने के लिए Space",
-
   "progress.periodLabel": "अवधि",
   "progress.week": "हफ़्ता",
   "progress.month": "महीना",
@@ -258,7 +243,6 @@
   "progress.reviewMore.other": "और {count}",
   "progress.emptyTitle": "अभी यहाँ कुछ नहीं",
   "progress.emptyHint": "काम टिक करें, इवेंट के लिए “क्या यह पूरा हुआ?” का जवाब दें और फ़ोकस सेशन पूरे करें। आपकी प्रगति यहाँ दिखेगी।",
-
   "settings.display": "डिस्प्ले",
   "settings.refresh": "रिफ़्रेश",
   "settings.clock": "घड़ी",
@@ -267,9 +251,17 @@
   "settings.data": "डेटा",
   "settings.updates": "अपडेट",
   "settings.notifications": "सूचनाएँ",
+  "settings.layout": "लेआउट",
+  "set.tabOrder": "टैब का क्रम",
+  "set.tabOrderDesc": "नीचे के टैब का क्रम। कुंजियाँ 1–7 इसी क्रम पर चलती हैं।",
+  "set.appOrder": "ऐप्स का क्रम",
+  "set.appOrderDesc": "ऐप्स टैब पर टाइलों का क्रम।",
+  "order.earlier": "{name} को पहले करें",
+  "order.later": "{name} को बाद में करें",
+  "order.reset": "क्रम रीसेट करें",
+  "order.resetDesc": "टैब और ऐप्स को उनके पहले वाले क्रम में वापस रखें।",
   "settings.shortcuts": "कीबोर्ड शॉर्टकट",
   "settings.footer": "Paperboard {version} · सेटिंग्स बंद करने के लिए Esc दबाएँ",
-
   "set.theme": "थीम",
   "set.themeDesc": "सिस्टम चुनने पर आपके कंप्यूटर का लाइट या डार्क मोड इस्तेमाल होगा।",
   "theme.system": "सिस्टम",
@@ -303,6 +295,10 @@
   "turn.full": "फ़ुल फ़्लैश",
   "turn.partial": "पार्शियल",
   "turn.instant": "इंस्टेंट",
+  "set.ghosting": "घोस्टिंग",
+  "set.ghostingDesc": "हर रिफ़्रेश के बाद पिछली स्क्रीन की हल्की-सी छाप थोड़ी देर दिखती है, असली ई-पेपर की तरह।",
+  "ghost.light": "हल्का",
+  "ghost.strong": "तेज़",
   "set.clockFace": "घड़ी का डायल",
   "set.clockFaceDesc": "अंक, रोमन अंक या सिर्फ़ निशान।",
   "face.classic": "क्लासिक",
@@ -349,7 +345,6 @@
   "set.autoUpdateDesc": "पीछे से नया वर्ज़न देखें और ऐप दोबारा खुलने पर इंस्टॉल करें।",
   "set.checkNow": "अभी देखें",
   "set.restartUpdate": "अपडेट के लिए रीस्टार्ट करें",
-
   "update.disabled": "अपडेट सिर्फ़ प्रोजेक्ट की GitHub रिलीज़ से इंस्टॉल की गई कॉपी में काम करते हैं।",
   "update.idle": "अभी तक नहीं देखा गया।",
   "update.checking": "अपडेट देख रहे हैं…",
@@ -358,7 +353,6 @@
   "update.downloading": "अपडेट डाउनलोड हो रहा है… {percent}%",
   "update.downloaded": "वर्ज़न {version} तैयार है। इंस्टॉल करने के लिए रीस्टार्ट करें।",
   "update.error": "अपडेट नहीं देख पाए: {message}",
-
   "shortcut.pages": "पन्ना बदलें: घड़ी, काम, कैलेंडर, नोट्स, फ़ोकस, प्रगति, ऐप्स",
   "shortcut.settings": "सेटिंग्स खोलें",
   "shortcut.closeSettings": "सेटिंग्स या डायलॉग बंद करें",
@@ -367,12 +361,10 @@
   "shortcut.search": "काम खोजें",
   "shortcut.mini": "मिनी घड़ी खोलें या बंद करें",
   "shortcut.edit": "काम बदलते समय सेव / रद्द करें",
-
   "mini.label": "मिनी घड़ी",
   "mini.close": "मिनी घड़ी बंद करें",
   "mini.next": "अगला: {title}",
   "mini.nothing": "आज और कोई इवेंट नहीं",
-
   "tray.show": "विंडो दिखाएँ",
   "tray.start": "फ़ोकस शुरू करें",
   "tray.pause": "फ़ोकस रोकें",
@@ -381,7 +373,6 @@
   "tray.quit": "Paperboard बंद करें",
   "tray.tipRunning": "{mode} चल रहा है · {time} पर ख़त्म",
   "tray.tipPaused": "{mode} रुका है · {time} बाकी",
-
   "notify.focusDone": "फ़ोकस सेशन पूरा हुआ। अब ब्रेक लीजिए।",
   "notify.breakDone": "ब्रेक ख़त्म। फ़ोकस के लिए तैयार?",
   "notify.stillRunning": "Paperboard अभी भी चल रहा है",
@@ -395,7 +386,6 @@
   "notify.checkinBody": "{when} · यहाँ या प्रगति पन्ने पर जवाब दें।",
   "notify.done": "पूरा हुआ",
   "notify.notDone": "पूरा नहीं हुआ",
-
   "dialog.exportTitle": "Paperboard डेटा एक्सपोर्ट करें",
   "dialog.importTitle": "Paperboard बैकअप इम्पोर्ट करें",
   "dialog.replaceBtn": "सारा डेटा बदलें",
@@ -438,7 +428,6 @@
   "error.subDuplicate": "यह कैलेंडर पहले से जुड़ा है।",
   "error.subFetch": "कैलेंडर डाउनलोड नहीं हो पाया ({message})। पता और इंटरनेट कनेक्शन जाँचें।",
   "error.subReadOnly": "यह इवेंट जुड़े हुए कैलेंडर से है। इसे Google Calendar में बदलें।",
-
   "menu.file": "फ़ाइल",
   "menu.edit": "एडिट",
   "menu.view": "व्यू",
@@ -468,6 +457,9 @@
   "common.done": "हो गया",
   "apps.back": "सारे ऐप्स",
   "apps.intro": "हर दिन के लिए छोटे-छोटे टूल। बाक़ी सब की तरह, ये भी इसी कंप्यूटर पर रहते हैं।",
+  "apps.arrange": "व्यवस्थित करें",
+  "apps.arrangeDone": "हो गया",
+  "apps.arrangeHint": "तीरों से ऐप्स को खिसकाएँ। नया क्रम तुरंत सहेजा जाता है।",
   "apps.habitsDesc": "रोज़ की आदतें टिक करें और लगातार दिनों का सिलसिला बनाए रखें।",
   "apps.journalDesc": "हर दिन एक पन्ना: दिन कैसा रहा, और आपका मूड।",
   "apps.readingDesc": "जो किताबें आप पढ़ रहे हैं, पढ़ना चाहते हैं और पढ़ चुके हैं।",
@@ -636,6 +628,10 @@
   "set.weeklyReviewDesc": "रविवार को {time} पर एक सूचना, कि उस हफ़्ते आपने क्या-क्या पूरा किया।",
   "set.currency": "मुद्रा",
   "set.currencyDesc": "ख़र्च के हिसाब में इस्तेमाल होती है।",
+  "set.pdfLook": "PDF का रूप",
+  "set.pdfLookDesc": "PDF को ऐप के स्याही रंगों में दिखाएँ, या जैसी वे असल में दिखती हैं। रीडर के टूलबार में भी यही स्विच है।",
+  "pdfLook.app": "Paperboard",
+  "pdfLook.original": "मूल",
   "settings.sync": "कंप्यूटरों के बीच सिंक",
   "set.syncFolder": "सिंक फ़ोल्डर",
   "set.syncFolderDesc": "दो कंप्यूटरों पर एक ही डेटा इस्तेमाल करें: ऐसा फ़ोल्डर चुनें जिसे OneDrive, Google Drive या Dropbox सिंक करता है।",
@@ -647,6 +643,7 @@
   "sync.error": "सिंक नहीं हो पाया: {message}",
   "sync.conflict": "इस कंप्यूटर के जो बदलाव हट गए, वे {file} में रखे गए हैं",
   "sync.how": "हर बदलाव के बाद Paperboard उस फ़ोल्डर में Paperboard-sync.json लिखता है, और जब कोई दूसरा कंप्यूटर उसे बदलता है तो उसे पढ़ता है। अगर दो कंप्यूटर एक ही समय पर बदलाव करें, तो आख़िरी बदलाव रहता है; तब इस कंप्यूटर का हटाया गया डेटा उसी के पास एक कॉन्फ़्लिक्ट फ़ाइल में रखा जाता है।",
+  "sync.books": "आपकी किताबों की PDF वहाँ Paperboard-books फ़ोल्डर में कॉपी होती हैं (मूल फ़ाइलें अपनी जगह रहती हैं), ताकि हर कंप्यूटर उन्हें खोल सके।",
   "shortcut.quickAdd": "किसी भी ऐप से काम जोड़ें",
   "dialog.syncFolderTitle": "सिंक फ़ोल्डर चुनें",
   "quick.title": "काम जोड़ें",
@@ -687,6 +684,7 @@
   "reader.zoomOut": "ज़ूम आउट",
   "reader.fit": "पूरा पन्ना दिखाएँ",
   "reader.spread": "दो पन्ने, किताब की तरह",
+  "reader.originalLook": "मूल रूप",
   "reader.marks": "हाइलाइट और नोट्स",
   "reader.markCount.one": "{count} निशान",
   "reader.markCount.other": "{count} निशान",
@@ -699,6 +697,7 @@
   "reader.errUnreadable": "यह फ़ाइल PDF की तरह पढ़ी नहीं जा सकी।",
   "reader.choosePdf": "PDF चुनें…",
   "reader.findPdf": "फ़ाइल ढूँढें…",
+  "book.inSync": "सिंक फ़ोल्डर में",
   "reader.pageAria": "पन्ना {page}",
   "reader.pageShort": "पन्ना {page}",
   "reader.noteAria": "नोट: {text}",
@@ -713,5 +712,6 @@
   "reader.removed.note": "नोट हटाया गया",
   "shortcut.readerPages": "PDF रीडर: पन्ने पलटें",
   "shortcut.readerZoom": "PDF रीडर: ज़ूम इन, ज़ूम आउट, पूरा पन्ना दिखाएँ",
-  "shortcut.readerTools": "PDF रीडर: चुनें, हाइलाइटर, पेन, नोट, रबर"
+  "shortcut.readerTools": "PDF रीडर: चुनें, हाइलाइटर, पेन, नोट, रबर",
+  "shortcut.readerLook": "PDF रीडर: मूल रूप या ऐप के रंग"
 }

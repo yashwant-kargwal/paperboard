@@ -385,6 +385,16 @@ export type LanguageSetting = 'system' | Locale
 /** Minutes before an event starts; 'off' = no reminder. */
 export type EventReminder = 'off' | 0 | 5 | 10 | 15 | 30
 export type Currency = 'INR' | 'USD' | 'EUR' | 'GBP'
+/** E-paper ghosting: a faint trace of the previous screen that fades after a refresh. */
+export type Ghosting = 'off' | 'light' | 'strong'
+/** PDF reader: 'app' draws pages in the app's grey ink; 'original' shows them as they are. */
+export type PdfLook = 'app' | 'original'
+/** The mini apps, opened from the Apps tab. */
+export type AppPage = 'habits' | 'journal' | 'reading' | 'expenses' | 'countdowns'
+export const APP_PAGES: readonly AppPage[] = ['habits', 'journal', 'reading', 'expenses', 'countdowns']
+/** The pages that have their own tab in the tab bar. */
+export type TabPage = 'clock' | 'tasks' | 'calendar' | 'notes' | 'focus' | 'progress' | 'apps'
+export const TAB_PAGES: readonly TabPage[] = ['clock', 'tasks', 'calendar', 'notes', 'focus', 'progress', 'apps']
 
 export interface Settings {
   theme: ThemeSetting
@@ -410,7 +420,18 @@ export interface Settings {
   currency: Currency
   /** PDF reader: show two pages side by side, like an open book. */
   pdfSpread: boolean
+  /** PDF reader: the app's grey ink, or the PDF's original look. */
+  pdfLook: PdfLook
+  ghosting: Ghosting
+  /** Order of the tabs in the tab bar (keys 1–7 follow it). Always every tab once. */
+  tabOrder: TabPage[]
+  /** Order of the tiles on the Apps tab. Always every mini app once. */
+  appOrder: AppPage[]
 }
+
+/** Settings that hold an order of items instead of one value from a list. */
+export type OrderSettingKey = 'tabOrder' | 'appOrder'
+export type ValueSettingKey = Exclude<keyof Settings, OrderSettingKey>
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
@@ -431,11 +452,15 @@ export const DEFAULT_SETTINGS: Settings = {
   weeklyReview: true,
   quickAdd: true,
   currency: 'INR',
-  pdfSpread: false
+  pdfSpread: false,
+  pdfLook: 'app',
+  ghosting: 'off',
+  tabOrder: [...TAB_PAGES],
+  appOrder: [...APP_PAGES]
 }
 
 /** Every allowed value of every setting. Used for IPC validation in main and by the settings UI. */
-export const SETTING_VALUES: { [K in keyof Settings]: readonly Settings[K][] } = {
+export const SETTING_VALUES: { [K in ValueSettingKey]: readonly Settings[K][] } = {
   theme: ['system', 'paper', 'night'],
   language: ['system', 'en', 'hi', 'hinglish', 'bn', 'mr', 'te', 'ta', 'gu', 'ur', 'kn', 'or', 'ml', 'pa', 'as'],
   typeface: ['serif', 'sans', 'mono', 'hand', 'book', 'typewriter', 'easy', 'rounded'],
@@ -454,7 +479,15 @@ export const SETTING_VALUES: { [K in keyof Settings]: readonly Settings[K][] } =
   weeklyReview: [true, false],
   quickAdd: [true, false],
   currency: ['INR', 'USD', 'EUR', 'GBP'],
-  pdfSpread: [false, true]
+  pdfSpread: [false, true],
+  pdfLook: ['app', 'original'],
+  ghosting: ['off', 'light', 'strong']
+}
+
+/** Every item of each order setting. A stored order is completed with items it lacks. */
+export const ORDER_ITEMS: { [K in OrderSettingKey]: readonly Settings[K][number][] } = {
+  tabOrder: TAB_PAGES,
+  appOrder: APP_PAGES
 }
 
 /* ---------- Focus timer ---------- */
@@ -558,13 +591,8 @@ export interface AppInfo {
   platform: string
 }
 
-/** The mini apps, opened from the Apps tab. */
-export type AppPage = 'habits' | 'journal' | 'reading' | 'expenses' | 'countdowns'
-export const APP_PAGES: readonly AppPage[] = ['habits', 'journal', 'reading', 'expenses', 'countdowns']
-
 /** The PDF reader is opened from the Reading list and belongs to the Apps tab. */
-export type Page =
-  'clock' | 'tasks' | 'calendar' | 'notes' | 'focus' | 'progress' | 'apps' | AppPage | 'reader' | 'settings'
+export type Page = TabPage | AppPage | 'reader' | 'settings'
 
 /* ---------- IPC contract ---------- */
 

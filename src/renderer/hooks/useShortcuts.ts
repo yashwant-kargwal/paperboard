@@ -4,16 +4,6 @@ import { api } from '../lib/api'
 import { timer, useData } from '../store/data'
 import { closeSettings, navigate, requestFocus, useUi } from '../store/ui'
 
-export const PAGE_KEYS: Record<string, Page> = {
-  '1': 'clock',
-  '2': 'tasks',
-  '3': 'calendar',
-  '4': 'notes',
-  '5': 'focus',
-  '6': 'progress',
-  '7': 'apps'
-}
-
 function isTyping(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
   if (target.isContentEditable) return true
@@ -48,9 +38,11 @@ export function useShortcuts(): void {
       // A modal dialog (event editor, repeat options) handles its own keys.
       if (document.querySelector('dialog[open]')) return
 
-      if (e.key in PAGE_KEYS) {
+      // Keys 1–7 open the tabs in the order they are shown.
+      const tab = /^[1-9]$/.test(e.key) ? useData.getState().settings.tabOrder[Number(e.key) - 1] : undefined
+      if (tab) {
         e.preventDefault()
-        navigate(PAGE_KEYS[e.key], pageTurn)
+        navigate(tab, pageTurn)
         return
       }
       switch (e.key) {

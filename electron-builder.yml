@@ -40,7 +40,8 @@ afterPack: scripts/after-pack.cjs
 
 win:
   executableName: Paperboard
-  icon: build/icon.png
+  # A real .ico with every size drawn on its own (scripts/make-icons.mjs), for the .exe and shortcuts.
+  icon: build/icon.ico
   target:
     - target: nsis
       arch: [x64]
@@ -56,6 +57,11 @@ nsis:
   shortcutName: ${productName}
   uninstallDisplayName: ${productName}
   createDesktopShortcut: always
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico
+  # build/installer.nsh refreshes Windows' icon cache so the desktop shortcut shows the app icon.
+  include: build/installer.nsh
   differentialPackage: true
 mac:
   icon: build/icon.png

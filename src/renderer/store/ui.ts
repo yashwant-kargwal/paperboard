@@ -1,6 +1,7 @@
 import { flushSync } from 'react-dom'
 import { create } from 'zustand'
 import type { Page, PageTurn } from '@shared/types'
+import { leaveGhost } from '../lib/ghost'
 
 export type Overlay = 'ink' | 'paper' | 'partial' | null
 
@@ -67,6 +68,8 @@ function commit(partial: Partial<UiState>): void {
 /** Runs a refresh. `swap` (if given) is applied while the screen is fully covered. */
 export function refresh(mode: PageTurn, swap?: Partial<UiState>): void {
   clearRefreshTimers()
+  // The old page leaves a faint trace that fades once the flash (if any) is over.
+  leaveGhost(mode === 'full' ? FLASH_INK_MS + FLASH_PAPER_MS : mode === 'partial' ? PARTIAL_MS : 0)
   const token = ++refreshToken
   const alive = (): boolean => token === refreshToken
 

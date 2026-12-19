@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { isSyncPdf, pdfFileName } from '@shared/sync-pdf'
 import type { Book, BookStatus } from '@shared/types'
 import { AppFrame } from '../components/AppFrame'
 import { EmptyState, SectionTitle } from '../components/Controls'
@@ -156,9 +157,13 @@ function BookRow({ book, today }: { book: Book; today: string }): React.JSX.Elem
           <p className="truncate text-lg font-semibold">{book.title}</p>
           {book.author && <p className="truncate text-sm text-gray-3">{book.author}</p>}
           {book.file_path && (
-            <p className="flex items-center gap-1 truncate font-sans text-xs text-gray-3" title={book.file_path}>
+            <p
+              className="flex items-center gap-1 truncate font-sans text-xs text-gray-3"
+              title={isSyncPdf(book.file_path) ? t('book.inSync') : book.file_path}
+            >
               <PdfIcon size={14} className="shrink-0" />
-              {book.file_path.split(/[\\/]/).pop()}
+              {pdfFileName(book.file_path)}
+              {isSyncPdf(book.file_path) && <span className="shrink-0">· {t('book.inSync')}</span>}
             </p>
           )}
         </div>

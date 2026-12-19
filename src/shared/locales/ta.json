@@ -6,7 +6,6 @@
   "page.focus": "கவனம்",
   "page.settings": "அமைப்புகள்",
   "page.progress": "முன்னேற்றம்",
-
   "common.save": "சேமி",
   "common.cancel": "ரத்து",
   "common.delete": "நீக்கு",
@@ -25,7 +24,6 @@
   "common.allDay": "நாள் முழுவதும்",
   "common.untitled": "தலைப்பு இல்லை",
   "common.noTitle": "(தலைப்பு இல்லை)",
-
   "rel.inDays.one": "{count} நாளில்",
   "rel.inDays.other": "{count} நாட்களில்",
   "rel.daysAgo.one": "{count} நாள் முன்பு",
@@ -34,13 +32,11 @@
   "edited.justNow": "இப்போது",
   "edited.minAgo": "{count} நிமிடம் முன்பு",
   "edited.hoursAgo": "{count} மணி நேரம் முன்பு",
-
   "status.settingsTitle": "அமைப்புகள் ( , )",
   "status.timerFocus": "கவனம்",
   "status.timerBreak": "இடைவேளை",
   "status.timerAria": "{mode} டைமர், {time} மீதம். கவனம் பக்கத்தைத் திற.",
   "tabs.label": "பக்கங்கள்",
-
   "clock.aria": "கடிகாரம்",
   "clock.analogAria": "கடிகாரம் காட்டும் நேரம் {time}",
   "clock.upNext": "அடுத்து",
@@ -51,7 +47,6 @@
   "clock.focusSessions.one": "{count} கவன அமர்வு",
   "clock.focusSessions.other": "{count} கவன அமர்வுகள்",
   "clock.noEvents": "இன்று நிகழ்வுகள் இல்லை.",
-
   "task.markDone": "“{title}” முடிந்ததாகக் குறி",
   "task.markNotDone": "“{title}” முடியவில்லை எனக் குறி",
   "priority.high": "உயர்",
@@ -59,7 +54,6 @@
   "priority.low": "குறைவு",
   "priority.aria": "{name} முன்னுரிமை",
   "priority.cycleAria": "{name} முன்னுரிமை. மாற்ற கிளிக் செய்யவும்.",
-
   "tasks.addLabel": "பணியைச் சேர்",
   "tasks.placeholder": "புதிய பணி…",
   "tasks.titleLabel": "பணியின் பெயர்",
@@ -85,7 +79,6 @@
   "tasks.summary": "{left} மீதம் · {done} முடிந்தது",
   "tasks.clearCompleted": "முடிந்தவற்றை நீக்கு",
   "tasks.listLabel": "பணிகள்",
-
   "toast.deleted": "“{title}” நீக்கப்பட்டது",
   "toast.cleared.one": "முடிந்த {count} பணி நீக்கப்பட்டது",
   "toast.cleared.other": "முடிந்த {count} பணிகள் நீக்கப்பட்டன",
@@ -95,7 +88,6 @@
   "toast.icsImported": "நாட்காட்டி இறக்கப்பட்டது: {added} புதியவை, {updated} புதுப்பிக்கப்பட்டவை, {skipped} தவிர்க்கப்பட்டவை",
   "toast.icsExported": "நாட்காட்டி இங்கே சேமிக்கப்பட்டது: {path}",
   "toast.occurrenceDeleted": "“{title}” நீக்கப்பட்டது ({scope})",
-
   "calendar.monthLabel": "மாதம்",
   "calendar.backToToday": "இன்றைக்குத் திரும்பு",
   "calendar.prevMonth": "முந்தைய மாதம்",
@@ -118,7 +110,6 @@
   "calendar.allDayHint": "நாள் முழுவதுமான நிகழ்வுக்கு நேரத்தைக் காலியாக விடவும்.",
   "calendar.openEvent": "“{title}” திற",
   "calendar.repeating": "மீண்டும் நிகழும்",
-
   "event.newTitle": "புதிய நிகழ்வு",
   "event.editTitle": "நிகழ்வைத் திருத்து",
   "event.title": "தலைப்பு",
@@ -134,7 +125,6 @@
   "event.statusDone": "முடிந்தது",
   "event.statusMissed": "முடியவில்லை",
   "event.markDone": "{date} அன்று “{title}” முடிந்ததாகக் குறி",
-
   "repeat.none": "மீண்டும் நிகழாது",
   "repeat.daily": "தினமும்",
   "repeat.weeklyOn": "ஒவ்வொரு வாரமும் {day}",
@@ -159,7 +149,6 @@
   "nth.4": "நான்காவது",
   "nth.5": "ஐந்தாவது",
   "nth.last": "கடைசி",
-
   "custom.title": "தனிப்பயன் மீள்நிகழ்வு",
   "custom.every": "இடைவெளி",
   "custom.unitDay.one": "நாள்",
@@ -179,13 +168,11 @@
   "custom.occurrences.one": "முறை",
   "custom.occurrences.other": "முறை",
   "custom.done": "முடிந்தது",
-
   "scope.editTitle": "மீண்டும் நிகழும் நிகழ்வைத் திருத்து",
   "scope.deleteTitle": "மீண்டும் நிகழும் நிகழ்வை நீக்கு",
   "scope.this": "இந்த நிகழ்வு மட்டும்",
   "scope.following": "இதுவும் இனி வரும் நிகழ்வுகளும்",
   "scope.all": "எல்லா நிகழ்வுகளும்",
-
   "notes.listLabel": "குறிப்புகளின் பட்டியல்",
   "notes.new": "புதிய குறிப்பு",
   "notes.none": "இன்னும் குறிப்புகள் இல்லை.",
@@ -199,7 +186,6 @@
   "notes.edited": "திருத்தப்பட்டது {when}",
   "notes.emptyTitle": "குறிப்பு எதுவும் தேர்ந்தெடுக்கப்படவில்லை",
   "notes.emptyHint": "புதிய குறிப்பு பொத்தானால் ஒரு குறிப்பை உருவாக்குங்கள். எழுதும்போதே குறிப்புகள் தானாகச் சேமிக்கப்படும்.",
-
   "focus.modeLabel": "டைமர் முறை",
   "focus.focus": "கவனம்",
   "focus.short": "சிறு இடைவேளை",
@@ -217,7 +203,6 @@
   "focus.cycleAria": "இந்தச் சுற்றில் 4இல் {count} கவன அமர்வுகள்",
   "focus.info": "4 கவன அமர்வுகளுக்குப் பிறகு நீண்ட இடைவேளை · இன்று {count} முடிந்தது",
   "focus.lengths": "கவனம் {focus} நிமி · சிறு இடைவேளை {short} நிமி · நீண்ட இடைவேளை {long} நிமி · தொடங்க/நிறுத்த Space",
-
   "progress.periodLabel": "காலம்",
   "progress.week": "வாரம்",
   "progress.month": "மாதம்",
@@ -258,7 +243,6 @@
   "progress.reviewMore.other": "மேலும் {count}",
   "progress.emptyTitle": "இங்கே இன்னும் எதுவும் இல்லை",
   "progress.emptyHint": "பணிகளை டிக் செய்யுங்கள், நிகழ்வுகளுக்கு “முடிந்ததா?” என்ற கேள்விக்குப் பதில் அளியுங்கள், கவன அமர்வுகளை முடியுங்கள். உங்கள் முன்னேற்றம் இங்கே தோன்றும்.",
-
   "settings.display": "காட்சி",
   "settings.refresh": "புதுப்பிப்பு",
   "settings.clock": "கடிகாரம்",
@@ -267,9 +251,17 @@
   "settings.data": "தரவு",
   "settings.updates": "புதுப்பிப்புகள்",
   "settings.notifications": "அறிவிப்புகள்",
+  "settings.layout": "அமைப்பு",
+  "set.tabOrder": "தாவல் வரிசை",
+  "set.tabOrderDesc": "கீழே உள்ள தாவல்களின் வரிசை. 1–7 விசைகள் இதைப் பின்பற்றும்.",
+  "set.appOrder": "ஆப்ஸ் வரிசை",
+  "set.appOrderDesc": "ஆப்ஸ் தாவலில் உள்ள டைல்களின் வரிசை.",
+  "order.earlier": "{name} ஐ முன்னே நகர்த்து",
+  "order.later": "{name} ஐ பின்னே நகர்த்து",
+  "order.reset": "வரிசையை மீட்டமை",
+  "order.resetDesc": "தாவல்களையும் ஆப்ஸையும் முதல் வரிசைக்குத் திருப்பு.",
   "settings.shortcuts": "விசைப்பலகை குறுக்குவழிகள்",
   "settings.footer": "Paperboard {version} · அமைப்புகளை மூட Esc அழுத்தவும்",
-
   "set.theme": "தீம்",
   "set.themeDesc": "சிஸ்டம் என்றால் உங்கள் கணினியின் லைட் அல்லது டார்க் பயன்முறையைப் பின்பற்றும்.",
   "theme.system": "சிஸ்டம்",
@@ -303,6 +295,10 @@
   "turn.full": "முழு ஃபிளாஷ்",
   "turn.partial": "பகுதி",
   "turn.instant": "உடனடி",
+  "set.ghosting": "கோஸ்டிங்",
+  "set.ghostingDesc": "ஒவ்வொரு புதுப்பிப்புக்குப் பிறகும் முந்தைய திரையின் மெல்லிய தடம் சிறிது நேரம் இருக்கும், உண்மையான இ-பேப்பர் போல.",
+  "ghost.light": "மெல்லிய",
+  "ghost.strong": "அதிக",
   "set.clockFace": "கடிகார முகப்பு",
   "set.clockFaceDesc": "எண்கள், ரோமன் எண்கள், அல்லது கோடுகள் மட்டும்.",
   "face.classic": "கிளாசிக்",
@@ -349,7 +345,6 @@
   "set.autoUpdateDesc": "பின்னணியில் புதிய பதிப்பைச் சரிபார்த்து, செயலி மீண்டும் தொடங்கும்போது நிறுவும்.",
   "set.checkNow": "இப்போது சரிபார்",
   "set.restartUpdate": "புதுப்பிக்க மீண்டும் தொடங்கு",
-
   "update.disabled": "திட்டத்தின் GitHub வெளியீடுகளிலிருந்து நிறுவிய பதிப்பில் மட்டுமே புதுப்பிப்புகள் வேலை செய்யும்.",
   "update.idle": "இன்னும் சரிபார்க்கவில்லை.",
   "update.checking": "புதுப்பிப்புகளைச் சரிபார்க்கிறது…",
@@ -358,7 +353,6 @@
   "update.downloading": "புதுப்பிப்பைப் பதிவிறக்குகிறது… {percent}%",
   "update.downloaded": "பதிப்பு {version} தயார். நிறுவ மீண்டும் தொடங்கவும்.",
   "update.error": "புதுப்பிப்பைச் சரிபார்க்க முடியவில்லை: {message}",
-
   "shortcut.pages": "பக்கம் மாற்று: கடிகாரம், பணிகள், நாட்காட்டி, குறிப்புகள், கவனம், முன்னேற்றம், செயலிகள்",
   "shortcut.settings": "அமைப்புகளைத் திற",
   "shortcut.closeSettings": "அமைப்புகள் அல்லது உரையாடலை மூடு",
@@ -367,12 +361,10 @@
   "shortcut.search": "பணிகளைத் தேடு",
   "shortcut.mini": "சிறிய கடிகாரத்தைத் திற/மூடு",
   "shortcut.edit": "பணியைத் திருத்தும்போது சேமி / ரத்து",
-
   "mini.label": "சிறிய கடிகாரம்",
   "mini.close": "சிறிய கடிகாரத்தை மூடு",
   "mini.next": "அடுத்து: {title}",
   "mini.nothing": "இன்று வேறு நிகழ்வுகள் இல்லை",
-
   "tray.show": "சாளரத்தைக் காட்டு",
   "tray.start": "கவனத்தைத் தொடங்கு",
   "tray.pause": "கவனத்தை இடைநிறுத்து",
@@ -381,7 +373,6 @@
   "tray.quit": "Paperboard-ஐ மூடு",
   "tray.tipRunning": "{mode} இயங்குகிறது · {time}க்கு முடியும்",
   "tray.tipPaused": "{mode} இடைநிறுத்தம் · {time} மீதம்",
-
   "notify.focusDone": "கவன அமர்வு முடிந்தது. இடைவேளை எடுங்கள்.",
   "notify.breakDone": "இடைவேளை முடிந்தது. கவனிக்கத் தயாரா?",
   "notify.stillRunning": "Paperboard இன்னும் இயங்குகிறது",
@@ -395,7 +386,6 @@
   "notify.checkinBody": "{when} · இங்கே அல்லது முன்னேற்றம் பக்கத்தில் பதில் அளிக்கவும்.",
   "notify.done": "முடிந்தது",
   "notify.notDone": "முடியவில்லை",
-
   "dialog.exportTitle": "Paperboard தரவை ஏற்றுமதி செய்",
   "dialog.importTitle": "Paperboard காப்புப்பிரதியை இறக்கு",
   "dialog.replaceBtn": "எல்லா தரவையும் மாற்று",
@@ -438,7 +428,6 @@
   "error.subDuplicate": "இந்த நாட்காட்டி ஏற்கனவே இணைக்கப்பட்டுள்ளது.",
   "error.subFetch": "நாட்காட்டியைப் பதிவிறக்க முடியவில்லை ({message}). முகவரியையும் இணைய இணைப்பையும் சரிபார்க்கவும்.",
   "error.subReadOnly": "இந்த நிகழ்வு இணைத்த நாட்காட்டியிலிருந்து வருகிறது. அதை Google Calendar-இல் மாற்றவும்.",
-
   "menu.file": "கோப்பு",
   "menu.edit": "திருத்து",
   "menu.view": "காட்சி",
@@ -468,6 +457,9 @@
   "common.done": "முடிந்தது",
   "apps.back": "எல்லா செயலிகளும்",
   "apps.intro": "ஒவ்வொரு நாளுக்குமான சிறிய கருவிகள். மற்ற அனைத்தையும் போலவே, இவையும் இந்தக் கணினியிலேயே இருக்கும்.",
+  "apps.arrange": "ஒழுங்குபடுத்து",
+  "apps.arrangeDone": "முடிந்தது",
+  "apps.arrangeHint": "அம்புகளால் ஆப்ஸை நகர்த்துங்கள். புதிய வரிசை உடனே சேமிக்கப்படும்.",
   "apps.habitsDesc": "தினசரிப் பழக்கங்களை டிக் செய்து, தொடர் நாட்களைத் தக்கவையுங்கள்.",
   "apps.journalDesc": "நாளுக்கு ஒரு பக்கம்: நாள் எப்படிப் போனது, உங்கள் மனநிலை.",
   "apps.readingDesc": "நீங்கள் படிக்கும், படிக்க விரும்பும், படித்து முடித்த புத்தகங்கள்.",
@@ -636,6 +628,10 @@
   "set.weeklyReviewDesc": "அந்த வாரம் நீங்கள் முடித்தவற்றுடன் ஞாயிறு {time}க்கு ஒரு அறிவிப்பு.",
   "set.currency": "நாணயம்",
   "set.currencyDesc": "செலவுக் கணக்கில் பயன்படும்.",
+  "set.pdfLook": "PDF தோற்றம்",
+  "set.pdfLookDesc": "PDF-களை ஆப்பின் மை நிறங்களில் காட்டு, அல்லது அவை உண்மையில் இருப்பது போல. ரீடர் கருவிப்பட்டியிலும் இதே சுவிட்ச் உள்ளது.",
+  "pdfLook.app": "Paperboard",
+  "pdfLook.original": "அசல்",
   "settings.sync": "கணினிகளுக்கு இடையே ஒத்திசைவு",
   "set.syncFolder": "ஒத்திசைவுக் கோப்புறை",
   "set.syncFolderDesc": "இரண்டு கணினிகளில் ஒரே தரவைப் பயன்படுத்துங்கள்: OneDrive, Google Drive அல்லது Dropbox ஒத்திசைக்கும் ஒரு கோப்புறையைத் தேர்ந்தெடுங்கள்.",
@@ -647,6 +643,7 @@
   "sync.error": "ஒத்திசைக்க முடியவில்லை: {message}",
   "sync.conflict": "இந்தக் கணினியில் செய்து, மேலெழுதப்பட்ட மாற்றங்கள் {file} கோப்பில் வைக்கப்பட்டுள்ளன",
   "sync.how": "ஒவ்வொரு மாற்றத்துக்குப் பிறகும் Paperboard அந்தக் கோப்புறையில் Paperboard-sync.json கோப்பை எழுதும்; வேறொரு கணினி அதை மாற்றும்போது அந்தக் கோப்பைப் படிக்கும். இரண்டு கணினிகள் ஒரே நேரத்தில் மாற்றினால், கடைசி மாற்றமே நிலைக்கும்; அப்போது இந்தக் கணினியின் மேலெழுதப்பட்ட தரவு அதன் அருகில் ஒரு முரண்பாட்டுக் கோப்பில் வைக்கப்படும்.",
+  "sync.books": "உங்கள் புத்தகங்களின் PDF-கள் அங்கே Paperboard-books கோப்புறையில் நகலெடுக்கப்படும் (அசல் கோப்புகள் அப்படியே இருக்கும்), எனவே ஒவ்வொரு கணினியும் அவற்றைத் திறக்கலாம்.",
   "shortcut.quickAdd": "எந்தச் செயலியிலிருந்தும் பணியைச் சேர்",
   "dialog.syncFolderTitle": "ஒத்திசைவுக் கோப்புறையைத் தேர்ந்தெடு",
   "quick.title": "பணியைச் சேர்",
@@ -687,6 +684,7 @@
   "reader.zoomOut": "சிறிதாக்கு",
   "reader.fit": "முழுப் பக்கம்",
   "reader.spread": "இரு பக்கங்கள், புத்தகம் போல",
+  "reader.originalLook": "அசல் தோற்றம்",
   "reader.marks": "ஹைலைட்டுகளும் குறிப்புகளும்",
   "reader.markCount.one": "{count} அடையாளம்",
   "reader.markCount.other": "{count} அடையாளங்கள்",
@@ -699,6 +697,7 @@
   "reader.errUnreadable": "இந்தக் கோப்பை PDF ஆகப் படிக்க முடியவில்லை.",
   "reader.choosePdf": "PDF-ஐத் தேர்ந்தெடு…",
   "reader.findPdf": "கோப்பைத் தேடு…",
+  "book.inSync": "ஒத்திசைவு கோப்புறையில்",
   "reader.pageAria": "பக்கம் {page}",
   "reader.pageShort": "பக்கம் {page}",
   "reader.noteAria": "குறிப்பு: {text}",
@@ -713,5 +712,6 @@
   "reader.removed.note": "குறிப்பு நீக்கப்பட்டது",
   "shortcut.readerPages": "PDF வாசிப்பான்: பக்கம் புரட்டு",
   "shortcut.readerZoom": "PDF வாசிப்பான்: பெரிதாக்கு, சிறிதாக்கு, முழுப் பக்கம்",
-  "shortcut.readerTools": "PDF வாசிப்பான்: தேர்வு, ஹைலைட்டர், பேனா, குறிப்பு, அழிப்பான்"
+  "shortcut.readerTools": "PDF வாசிப்பான்: தேர்வு, ஹைலைட்டர், பேனா, குறிப்பு, அழிப்பான்",
+  "shortcut.readerLook": "PDF ரீடர்: அசல் தோற்றம் அல்லது ஆப் நிறங்கள்"
 }

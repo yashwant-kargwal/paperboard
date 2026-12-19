@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { htmlLang, RTL_LOCALES } from '@shared/i18n'
 import type { ResolvedTheme, Settings } from '@shared/types'
 import { localeOf } from '../i18n'
+import { setGhostLevel } from '../lib/ghost'
 
 function systemDark(): boolean {
   return window.matchMedia('(prefers-color-scheme: dark)').matches
@@ -29,6 +30,8 @@ export function useAppearance(settings: Settings): ResolvedTheme {
     root.lang = htmlLang(locale)
     root.dir = RTL_LOCALES.has(locale) ? 'rtl' : 'ltr'
   }, [resolved, settings.typeface, settings.textSize, settings.language])
+
+  useEffect(() => setGhostLevel(settings.ghosting), [settings.ghosting])
 
   return resolved
 }

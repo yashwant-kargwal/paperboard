@@ -293,3 +293,31 @@ export const ListIcon = (p: IconProps): React.JSX.Element => (
     <path d="M3.5 6h1M3.5 12h1M3.5 18h1" strokeWidth={2.4} />
   </Svg>
 )
+
+/** A chevron; `dir` says where it points. */
+export const ChevronIcon = ({
+  dir = 'up',
+  ...p
+}: IconProps & { dir?: 'up' | 'down' | 'left' | 'right' }): React.JSX.Element => (
+  <Svg {...p}>
+    <path
+      d={
+        dir === 'up'
+          ? 'M6 15l6-6 6 6'
+          : dir === 'down'
+            ? 'M6 9l6 6 6-6'
+            : dir === 'left'
+              ? 'M15 6l-6 6 6 6'
+              : 'M9 6l6 6-6 6'
+      }
+    />
+  </Svg>
+)
+
+/** Half-filled circle: the PDF's original look instead of the app's ink. */
+export const ContrastIcon = (p: IconProps): React.JSX.Element => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none" />
+  </Svg>
+)

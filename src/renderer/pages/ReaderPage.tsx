@@ -6,6 +6,7 @@ import {
   ArrowBackIcon,
   ChevronLeft,
   ChevronRight,
+  ContrastIcon,
   CursorIcon,
   EraserIcon,
   FitPageIcon,
@@ -71,6 +72,7 @@ function Reader({ book }: { book: Book }): React.JSX.Element {
   const { t, tn } = useI18n()
   const pageTurn = useData((s) => s.settings.pageTurn)
   const spread = useData((s) => s.settings.pdfSpread)
+  const original = useData((s) => s.settings.pdfLook === 'original')
   const [load, setLoad] = useState<Load>({ status: 'loading' })
   const [marks, setMarks] = useState<BookMark[]>([])
   const [page, setPage] = useState(book.status === 'done' ? 1 : Math.max(1, book.current_page))
@@ -273,12 +275,13 @@ function Reader({ book }: { book: Book }): React.JSX.Element {
       else if (e.key === '0') handled(() => setZoomTo('fit'))
       else if (k in TOOL_KEYS) handled(() => setTool(TOOL_KEYS[k]!))
       else if (k === 'b') handled(() => void updateSettings({ pdfSpread: !spread }))
+      else if (k === 'o') handled(() => void updateSettings({ pdfLook: original ? 'app' : 'original' }))
       else if (k === 'l') handled(() => setPanel((x) => !x))
     }
     // Capture, so these run before the app's global shortcuts.
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
-  }, [turn, goTo, count, zoomPct, setZoomTo, spread, editing])
+  }, [turn, goTo, count, zoomPct, setZoomTo, spread, original, editing])
 
   // Ctrl + mouse wheel zooms.
   useEffect(() => {
@@ -305,7 +308,11 @@ function Reader({ book }: { book: Book }): React.JSX.Element {
     shown.length > 1 ? `${shown[0]}–${shown[shown.length - 1]}` : String(shown[0] ?? Math.min(page, count || page))
 
   return (
-    <div className="flex h-full min-h-0 flex-col" data-testid="reader-page">
+    <div
+      className={`flex h-full min-h-0 flex-col ${original ? 'pdf-original' : ''}`}
+      data-testid="reader-page"
+      data-look={original ? 'original' : 'app'}
+    >
       <div
         className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b-2 border-ink px-3 py-1.5"
         role="toolbar"
@@ -396,6 +403,17 @@ function Reader({ book }: { book: Book }): React.JSX.Element {
         </div>
 
         <div className="ms-auto flex">
+          <button
+            type="button"
+            className="icon-btn"
+            aria-pressed={original}
+            aria-label={t('reader.originalLook')}
+            title={`${t('reader.originalLook')} (O)`}
+            onClick={() => void updateSettings({ pdfLook: original ? 'app' : 'original' })}
+            data-testid="reader-look"
+          >
+            <ContrastIcon size={20} />
+          </button>
           <button
             type="button"
             className="icon-btn"
