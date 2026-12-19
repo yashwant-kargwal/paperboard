@@ -584,6 +584,7 @@ function PdfPageView(props: PageProps): React.JSX.Element {
   const textLayer = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState<{ w: number; h: number; factor: number } | null>(null)
   const [stroke, setStroke] = useState<MarkPoint[] | null>(null)
+  const drawing = useRef<MarkPoint[] | null>(null)
   const [drag, setDrag] = useState<{ from: MarkPoint; to: MarkPoint } | null>(null)
   const dragFrom = useRef<MarkPoint | null>(null)
   /** Set when letting go of the mouse made a highlight, so the click that follows does nothing. */
@@ -644,7 +645,9 @@ function PdfPageView(props: PageProps): React.JSX.Element {
   const pointAt = (e: { clientX: number; clientY: number }): MarkPoint | null => {
     const r = wrap.current?.getBoundingClientRect()
     if (!r || r.width === 0) return null
-    return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]
+    // A pen line can leave the page while the pointer is captured: keep its points on the page.
+    const clamp = (v: number): number => Math.min(1, Math.max(0, v))
+    return [clamp((e.clientX - r.left) / r.width), clamp((e.clientY - r.top) / r.height)]
   }
 
   /** The mark under a point: notes first, then drawings, then highlights; newest on top. */
@@ -724,23 +727,35 @@ function PdfPageView(props: PageProps): React.JSX.Element {
     }
   }
 
-  /* Pen: draw with the mouse, a pen or a finger. */
+  /*
+   * Pen: draw with the mouse, a pen or a finger. The points are kept in a ref, not read from state:
+   * when the computer is busy, pointer events arrive faster than React renders, and a handler that
+   * reads `stroke` from its render would miss the start of the line and drop its points.
+   */
   const onPointerDown = (e: React.PointerEvent): void => {
     if (tool !== 'pen' || e.button !== 0) return
     const p = pointAt(e)
     if (!p) return
     e.currentTarget.setPointerCapture(e.pointerId)
-    setStroke([p])
+    drawing.current = [p]
+    setStroke(drawing.current)
   }
   const onPointerMove = (e: React.PointerEvent): void => {
-    if (tool !== 'pen' || !stroke) return
+    if (tool !== 'pen' || !drawing.current) return
     const p = pointAt(e)
-    if (p) setStroke((s) => (s ? [...s, p] : s))
+    if (!p) return
+    drawing.current = [...drawing.current, p]
+    setStroke(drawing.current)
   }
-  const onPointerUp = (): void => {
-    if (tool !== 'pen' || !stroke) return
-    const points = simplifyStroke(stroke)
+  const onPointerUp = (e: React.PointerEvent): void => {
+    const done = drawing.current
+    if (tool !== 'pen' || !done) return
+    // The last position counts too, even if no move event reported it.
+    const last = pointAt(e)
+    const all = last ? [...done, last] : done
+    drawing.current = null
     setStroke(null)
+    const points = simplifyStroke(all)
     if (points.length >= 2) void onCreate(pageNumber, { kind: 'ink', points: points.slice(0, 5000) })
   }
 
@@ -834,7 +849,10 @@ function PdfPageView(props: PageProps): React.JSX.Element {
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
-          onPointerCancel={() => setStroke(null)}
+          onPointerCancel={() => {
+            drawing.current = null
+            setStroke(null)
+          }}
           data-testid="pdf-capture"
         />
       )}

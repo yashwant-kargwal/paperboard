@@ -31,6 +31,13 @@ test.beforeAll(async () => {
   await page.waitForSelector('main[data-page="clock"]')
 })
 
+// A failed test keeps a picture of the window, so CI failures can be seen (uploaded with the traces).
+test.afterEach(async ({ browserName: _ }, testInfo) => {
+  if (testInfo.status !== testInfo.expectedStatus && page && !page.isClosed()) {
+    await page.screenshot({ path: testInfo.outputPath('failure.png') }).catch(() => {})
+  }
+})
+
 test.afterAll(async () => {
   await app?.close()
   rmSync(userData, { recursive: true, force: true })
@@ -503,11 +510,19 @@ test('a PDF opens as a book, and its highlights, drawings and notes are kept', a
   // Pen: draw a line.
   await page.keyboard.press('p')
   const box = (await pdfPage.boundingBox())!
+  // What the pen touches, reported if the drawing does not appear.
+  const under = await page.evaluate(
+    ([x, y]) => {
+      const el = document.elementFromPoint(x!, y!)
+      return el ? `${el.tagName}.${el.getAttribute('class') ?? ''} ${el.getAttribute('data-testid') ?? ''}` : 'nothing'
+    },
+    [box.x + box.width * 0.3, box.y + box.height * 0.7]
+  )
   await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.7)
   await page.mouse.down()
   for (let i = 1; i <= 10; i++) await page.mouse.move(box.x + box.width * (0.2 + i * 0.04), box.y + box.height * 0.7)
   await page.mouse.up()
-  await expect(pdfPage.getByTestId('pdf-ink')).toHaveCount(1)
+  await expect(pdfPage.getByTestId('pdf-ink'), `the pen drew on: ${under}`).toHaveCount(1)
 
   // Note: click on the page and write.
   await page.keyboard.press('t')
