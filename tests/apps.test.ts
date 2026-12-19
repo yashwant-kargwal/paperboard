@@ -10,11 +10,12 @@ import { FolderSync, SYNC_FILE } from '../src/main/sync'
 import { FocusTimer } from '../src/main/timer'
 import { bestStreak, checksByHabit, habitStreak, weekEnding } from '@shared/habits'
 import { createTranslator, parseAmount } from '@shared/i18n'
+import { movePage, normalizeLayout } from '@shared/layout'
 import { moveItem } from '@shared/order'
 import { focusByTask, summarize } from '@shared/progress'
 import { pdfFileName, SYNC_BOOKS_DIR, syncPdfName } from '@shared/sync-pdf'
 import { childrenByParent, filterTasks, nextDueDate, taskTags, titleWithoutTags, upNext } from '@shared/tasks'
-import type { ProgressData, Task } from '@shared/types'
+import { DEFAULT_LAYOUT, MAX_TABS, MOVABLE_PAGES, type ProgressData, type Task } from '@shared/types'
 import * as v from '@shared/validate'
 
 /** Local noon of a date, as the repos' clock. */
@@ -558,31 +559,90 @@ describe('sync folder', () => {
   })
 })
 
-describe('layout order settings', () => {
-  it('moves items and keeps every tab and app exactly once', () => {
+describe('layout: tab bar and Apps tab', () => {
+  const L = (tabs: string[], more: string[]): unknown => ({ tabs, more })
+
+  it('moves items within a list', () => {
     expect(moveItem(['a', 'b', 'c'], 0, 1)).toEqual(['b', 'a', 'c'])
     expect(moveItem(['a', 'b', 'c'], 0, -1)).toEqual(['a', 'b', 'c'])
-    expect(v.settingsPatch({ appOrder: ['reading', 'reading', 'nope'] }).appOrder).toEqual([
-      'reading',
-      'habits',
-      'journal',
-      'expenses',
-      'countdowns'
-    ])
-    expect(() => v.settingsPatch({ tabOrder: 'clock' })).toThrow()
+  })
+
+  it('moves pages between the tab bar and the Apps tab', () => {
+    const toTabs = movePage(DEFAULT_LAYOUT, 'reading')
+    expect(toTabs.tabs).toEqual(['clock', 'tasks', 'calendar', 'notes', 'focus', 'progress', 'reading', 'apps'])
+    expect(toTabs.more).not.toContain('reading')
+    const toMore = movePage(toTabs, 'notes')
+    expect(toMore.tabs).not.toContain('notes')
+    expect(toMore.more.at(-1)).toBe('notes')
+    // A full tab bar takes no more tabs.
+    const full = movePage(movePage(toTabs, 'habits'), 'journal')
+    expect(full.tabs).toHaveLength(MAX_TABS)
+    expect(movePage(full, 'expenses')).toBe(full)
+  })
+
+  it('keeps a saved layout when a version adds or removes pages', () => {
+    // Saved by a version that had no Countdowns and no Progress yet, and a page that no longer exists.
+    const saved = L(
+      ['reading', 'clock', 'apps', 'tasks', 'calendar', 'notes', 'focus'],
+      ['journal', 'old-app', 'habits', 'expenses']
+    )
+    const got = normalizeLayout(saved)
+    // The user's choices stay exactly as they were...
+    expect(got.tabs.slice(0, 2)).toEqual(['reading', 'clock'])
+    expect(got.more.slice(0, 3)).toEqual(['journal', 'habits', 'expenses'])
+    // ...a new mini app goes to the end of the Apps tab, a new tab just before the Apps tab.
+    expect(got.more.at(-1)).toBe('countdowns')
+    expect(got.tabs).toEqual(['reading', 'clock', 'progress', 'apps', 'tasks', 'calendar', 'notes', 'focus'])
+    // Unknown pages are dropped; every page is in exactly one place.
+    const all = [...got.tabs, ...got.more].sort()
+    expect(all).toEqual([...MOVABLE_PAGES, 'apps'].sort())
+  })
+
+  it('always keeps the Apps tab, drops repeats and never overfills the tab bar', () => {
+    const got = normalizeLayout(
+      L(
+        [
+          'clock',
+          'clock',
+          'habits',
+          'journal',
+          'reading',
+          'expenses',
+          'countdowns',
+          'tasks',
+          'calendar',
+          'notes',
+          'focus'
+        ],
+        ['clock']
+      )
+    )
+    expect(got.tabs).toContain('apps')
+    expect(got.tabs).toHaveLength(MAX_TABS)
+    expect(got.tabs.filter((x) => x === 'clock')).toHaveLength(1)
+    expect([...got.tabs, ...got.more].sort()).toEqual([...MOVABLE_PAGES, 'apps'].sort())
+    expect(normalizeLayout(null)).toEqual(DEFAULT_LAYOUT)
+  })
+
+  it('validates and stores the layout setting', () => {
+    expect(() => v.settingsPatch({ layout: 'clock' })).toThrow()
     expect(v.settingsPatch({ ghosting: 'strong', pdfLook: 'original' })).toEqual({
       ghosting: 'strong',
       pdfLook: 'original'
     })
     expect(() => v.settingsPatch({ ghosting: 'huge' })).toThrow()
-  })
-
-  it('stores and reads an order', () => {
     const d = new Database(':memory:')
     runMigrations(d)
     const r = createRepos(d)
-    const order = ['apps', 'clock', 'tasks', 'calendar', 'notes', 'focus', 'progress'] as const
-    expect(r.settings.set({ tabOrder: [...order] }).tabOrder).toEqual(order)
-    expect(createRepos(d).settings.getAll().tabOrder).toEqual(order)
+    const layout = movePage(DEFAULT_LAYOUT, 'reading')
+    expect(r.settings.set({ layout }).layout).toEqual(layout)
+    expect(createRepos(d).settings.getAll().layout).toEqual(layout)
+    // A layout stored by an older version is completed when read.
+    d.prepare("UPDATE settings SET value = ? WHERE key = 'layout'").run(
+      JSON.stringify({ tabs: ['clock', 'apps'], more: [] })
+    )
+    const read = createRepos(d).settings.getAll().layout
+    expect(read.tabs.slice(0, 1)).toEqual(['clock'])
+    expect([...read.tabs, ...read.more].sort()).toEqual([...MOVABLE_PAGES, 'apps'].sort())
   })
 })

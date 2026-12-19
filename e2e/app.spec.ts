@@ -622,30 +622,48 @@ test('with a sync folder, book PDFs are copied there and still open', async () =
   }
 })
 
-test('tabs and apps can be put in another order', async () => {
+test('pages move between the tab bar and the Apps tab', async () => {
+  const tabs = (): Promise<string[]> =>
+    page.locator('nav button').evaluateAll((els) => els.map((e) => e.textContent?.trim() ?? ''))
   await blur()
-  await page.keyboard.press(',')
-  await expectOnlyPage('settings')
-  await page.getByRole('button', { name: 'Move Apps earlier' }).click()
-  await expect(page.locator('nav button').nth(5)).toContainText('Apps')
-  // Number keys follow the new order.
+  await page.keyboard.press('7')
+  await expectOnlyPage('apps')
+  await page.getByTestId('apps-arrange').click()
+
+  // Reading gets its own tab, just before the Apps tab.
+  await page.getByRole('button', { name: 'Move Reading to the tab bar' }).click()
+  await expect.poll(tabs).toEqual(['Clock', 'Tasks', 'Calendar', 'Notes', 'Focus', 'Progress', 'Reading', 'Apps'])
+  // Notes moves to the Apps tab.
+  await page.getByRole('button', { name: 'Move Notes to the Apps tab' }).click()
+  await expect.poll(tabs).toEqual(['Clock', 'Tasks', 'Calendar', 'Focus', 'Progress', 'Reading', 'Apps'])
+  // The Apps tab moves to the front.
+  for (let i = 0; i < 6; i++) await page.getByRole('button', { name: 'Move Apps earlier' }).click()
+  await expect.poll(tabs).toEqual(['Apps', 'Clock', 'Tasks', 'Calendar', 'Focus', 'Progress', 'Reading'])
+  await page.getByTestId('apps-arrange').click()
+
+  // Notes is now a tile, opens from here, and Esc comes back.
+  await page.getByTestId('app-tile-notes').click()
+  await expectOnlyPage('notes')
+  await expect(page.locator('nav [aria-current]')).toHaveText(/Apps/)
   await blur()
-  await page.keyboard.press('6')
+  await page.keyboard.press('Escape')
   await expectOnlyPage('apps')
 
-  await page.getByTestId('apps-arrange').click()
-  await page.getByRole('button', { name: 'Move Habits later' }).click()
-  await page.getByTestId('apps-arrange').click()
-  const tiles = await page
-    .locator('[data-testid^="app-tile-"]')
-    .evaluateAll((els) => els.map((e) => e.getAttribute('data-testid')))
-  expect(tiles.slice(0, 2)).toEqual(['app-tile-journal', 'app-tile-habits'])
+  // Keys follow the tab bar: 7 is Reading now, which is its own tab and has no way "back to Apps".
+  await page.keyboard.press('7')
+  await expectOnlyPage('reading')
+  await expect(page.locator('nav [aria-current]')).toHaveText(/Reading/)
+  await expect(page.getByRole('button', { name: 'All apps' })).toHaveCount(0)
 
-  await blur()
+  // The choice is kept, and Reset puts everything back.
   await page.keyboard.press(',')
+  await expectOnlyPage('settings')
+  await expect(page.getByTestId('layout-more')).toContainText('Notes')
   await page.getByRole('button', { name: 'Reset order' }).click()
-  await expect(page.locator('nav button').nth(6)).toContainText('Apps')
+  await expect.poll(tabs).toEqual(['Clock', 'Tasks', 'Calendar', 'Notes', 'Focus', 'Progress', 'Apps'])
   await page.keyboard.press('Escape')
+  await expectOnlyPage('reading')
+  await page.keyboard.press('7')
   await expectOnlyPage('apps')
 })
 

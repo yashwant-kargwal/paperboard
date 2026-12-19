@@ -61,8 +61,12 @@ Also included:
 - **Weekly review:** a notification with the week's numbers on Sunday evening.
 - **Sync folder:** choose a folder that OneDrive, Google Drive or Dropbox keeps in sync, and two
   computers share the same data, book PDFs included (see [Sync folder](#sync-folder)).
-- **Layout:** put the tabs and the Apps tab's tiles in your own order (**Settings → Layout**, or
-  _Arrange_ on the Apps tab). Keys `1`–`7` follow the tab order.
+- **Layout:** choose which pages have their own tab and which open from the Apps tab, and their
+  order (**Settings → Layout**, or _Arrange_ on the Apps tab). Any page can go either way, e.g.
+  Reading in the tab bar and Notes on the Apps tab; the Apps tab itself always stays, and the tab bar
+  holds up to 9 tabs (keys `1`–`9` follow it). A saved layout survives updates: a page a new version
+  adds goes to its default place (a new mini app at the end of the Apps tab), pages that are gone
+  are dropped, and everything else stays where you put it (`src/shared/layout.ts`).
 - **Ghosting:** an optional faint trace of the previous screen that fades after each refresh, like
   real e-paper (**Settings → Refresh → Ghosting**: Off, Light, Strong).
 - **Mini clock:** a small always-on-top window with the time, the focus timer and the next event (`M`).
@@ -129,16 +133,16 @@ Schema changes go through the versioned migrations in `src/main/db/migrations.ts
 
 ## Keyboard shortcuts
 
-| Key                        | Action                                               |
-| -------------------------- | ---------------------------------------------------- |
-| `1` – `7`                  | Clock, Tasks, Calendar, Notes, Focus, Progress, Apps |
-| `,`                        | Open settings                                        |
-| `Esc`                      | Close settings or a dialog; in an app, back to Apps  |
-| `N`                        | New task (opens Tasks and focuses the input)         |
-| `M`                        | Open / close the mini clock                          |
-| `Ctrl/Cmd + Shift + Space` | Quick add a task, from anywhere                      |
-| `Space`                    | Start / pause the timer (on Focus)                   |
-| `Ctrl/Cmd + F`             | Search tasks                                         |
+| Key                        | Action                                              |
+| -------------------------- | --------------------------------------------------- |
+| `1` – `9`                  | The tabs, in the order they are shown               |
+| `,`                        | Open settings                                       |
+| `Esc`                      | Close settings or a dialog; in an app, back to Apps |
+| `N`                        | New task (opens Tasks and focuses the input)        |
+| `M`                        | Open / close the mini clock                         |
+| `Ctrl/Cmd + Shift + Space` | Quick add a task, from anywhere                     |
+| `Space`                    | Start / pause the timer (on Focus)                  |
+| `Ctrl/Cmd + F`             | Search tasks                                        |
 
 In the PDF reader:
 

@@ -392,9 +392,42 @@ export type PdfLook = 'app' | 'original'
 /** The mini apps, opened from the Apps tab. */
 export type AppPage = 'habits' | 'journal' | 'reading' | 'expenses' | 'countdowns'
 export const APP_PAGES: readonly AppPage[] = ['habits', 'journal', 'reading', 'expenses', 'countdowns']
-/** The pages that have their own tab in the tab bar. */
+/** The pages that have their own tab in the tab bar by default. */
 export type TabPage = 'clock' | 'tasks' | 'calendar' | 'notes' | 'focus' | 'progress' | 'apps'
 export const TAB_PAGES: readonly TabPage[] = ['clock', 'tasks', 'calendar', 'notes', 'focus', 'progress', 'apps']
+
+/** Pages the user can put in the tab bar or on the Apps tab ("More apps"). The Apps tab itself always stays in the tab bar. */
+export type MovablePage = Exclude<TabPage, 'apps'> | AppPage
+export const MOVABLE_PAGES: readonly MovablePage[] = [
+  'clock',
+  'tasks',
+  'calendar',
+  'notes',
+  'focus',
+  'progress',
+  'habits',
+  'journal',
+  'reading',
+  'expenses',
+  'countdowns'
+]
+
+/**
+ * Where each page is shown: `tabs` is the tab bar from left to right (always holding 'apps'), `more`
+ * the tiles on the Apps tab. Every movable page is in exactly one of the two.
+ */
+export interface Layout {
+  tabs: (MovablePage | 'apps')[]
+  more: MovablePage[]
+}
+
+/** Most tabs the tab bar holds, the Apps tab included (keys 1–9 open them). */
+export const MAX_TABS = 9
+
+export const DEFAULT_LAYOUT: Layout = {
+  tabs: ['clock', 'tasks', 'calendar', 'notes', 'focus', 'progress', 'apps'],
+  more: ['habits', 'journal', 'reading', 'expenses', 'countdowns']
+}
 
 export interface Settings {
   theme: ThemeSetting
@@ -423,15 +456,12 @@ export interface Settings {
   /** PDF reader: the app's grey ink, or the PDF's original look. */
   pdfLook: PdfLook
   ghosting: Ghosting
-  /** Order of the tabs in the tab bar (keys 1–7 follow it). Always every tab once. */
-  tabOrder: TabPage[]
-  /** Order of the tiles on the Apps tab. Always every mini app once. */
-  appOrder: AppPage[]
+  /** Which pages are tabs and which open from the Apps tab, in order. */
+  layout: Layout
 }
 
-/** Settings that hold an order of items instead of one value from a list. */
-export type OrderSettingKey = 'tabOrder' | 'appOrder'
-export type ValueSettingKey = Exclude<keyof Settings, OrderSettingKey>
+/** Settings that hold one value from a fixed list (all but the layout). */
+export type ValueSettingKey = Exclude<keyof Settings, 'layout'>
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
@@ -455,8 +485,7 @@ export const DEFAULT_SETTINGS: Settings = {
   pdfSpread: false,
   pdfLook: 'app',
   ghosting: 'off',
-  tabOrder: [...TAB_PAGES],
-  appOrder: [...APP_PAGES]
+  layout: { tabs: [...DEFAULT_LAYOUT.tabs], more: [...DEFAULT_LAYOUT.more] }
 }
 
 /** Every allowed value of every setting. Used for IPC validation in main and by the settings UI. */
@@ -482,12 +511,6 @@ export const SETTING_VALUES: { [K in ValueSettingKey]: readonly Settings[K][] } 
   pdfSpread: [false, true],
   pdfLook: ['app', 'original'],
   ghosting: ['off', 'light', 'strong']
-}
-
-/** Every item of each order setting. A stored order is completed with items it lacks. */
-export const ORDER_ITEMS: { [K in OrderSettingKey]: readonly Settings[K][number][] } = {
-  tabOrder: TAB_PAGES,
-  appOrder: APP_PAGES
 }
 
 /* ---------- Focus timer ---------- */

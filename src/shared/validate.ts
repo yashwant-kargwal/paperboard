@@ -1,15 +1,14 @@
 /* Runtime validation for data crossing the IPC boundary or coming from backup files. */
 
 import { isValidISODate, isValidTime } from './date'
+import { normalizeLayout } from './layout'
 import { normalizeRRule } from './recurrence'
 import {
   EXPENSE_CATEGORIES,
   EXPENSE_KINDS,
   INCOME_CATEGORIES,
   MARK_KINDS,
-  ORDER_ITEMS,
   SETTING_VALUES,
-  type OrderSettingKey,
   type ValueSettingKey,
   type BackupData,
   type Book,
@@ -613,24 +612,13 @@ export function countdown(v: unknown): Countdown {
 
 /* ---------- Settings ---------- */
 
-/**
- * An order of known items: unknown items and repeats are dropped, and items it lacks are added at
- * the end in their default place, so an order saved by an older version stays usable.
- */
-function order<T>(v: unknown, items: readonly T[], what: string): T[] {
-  if (!Array.isArray(v)) fail(`setting "${what}" must be a list`)
-  const out: T[] = []
-  for (const x of v) if (items.includes(x as T) && !out.includes(x as T)) out.push(x as T)
-  for (const x of items) if (!out.includes(x)) out.push(x)
-  return out
-}
-
 export function settingsPatch(v: unknown): Partial<Settings> {
   const o = obj(v, 'settings')
   const out: Record<string, unknown> = {}
   for (const [k, val] of Object.entries(o)) {
-    if (k in ORDER_ITEMS) {
-      out[k] = order(val, ORDER_ITEMS[k as OrderSettingKey], k)
+    if (k === 'layout') {
+      if (typeof val !== 'object' || val === null || Array.isArray(val)) fail('setting "layout" must be an object')
+      out[k] = normalizeLayout(val)
       continue
     }
     if (!(k in SETTING_VALUES)) fail(`unknown setting "${k}"`)

@@ -1,20 +1,11 @@
 import { formatCountdown } from '@shared/date'
-import { APP_PAGES, type Page, type TabPage } from '@shared/types'
+import { activeTab } from '@shared/layout'
 import { useCountdown, useNow } from '../hooks/useNow'
 import { useI18n } from '../i18n'
 import { useData } from '../store/data'
 import { dismissToast, navigate, useUi } from '../store/ui'
-import {
-  AppsIcon,
-  CalendarIcon,
-  ClockIcon,
-  CloseIcon,
-  FocusIcon,
-  NotesIcon,
-  ProgressIcon,
-  SettingsIcon,
-  TasksIcon
-} from './Icons'
+import { CloseIcon, SettingsIcon } from './Icons'
+import { PAGE_ICONS } from './pageIcons'
 
 /* ---------------- Title bar ---------------- */
 
@@ -117,30 +108,22 @@ export function StatusBar(): React.JSX.Element {
 
 /* ---------------- Tab bar ---------------- */
 
-const TAB_ICONS: Record<TabPage, (p: { size?: number }) => React.JSX.Element> = {
-  clock: ClockIcon,
-  tasks: TasksIcon,
-  calendar: CalendarIcon,
-  notes: NotesIcon,
-  focus: FocusIcon,
-  progress: ProgressIcon,
-  apps: AppsIcon
-}
-
-/** Pages that belong to the Apps tab: the mini apps, and the PDF reader opened from Reading. */
-const isAppPage = (p: Page): boolean => p === 'reader' || (APP_PAGES as readonly Page[]).includes(p)
-
 export function TabBar(): React.JSX.Element {
   const page = useUi((s) => s.page)
   const pageTurn = useData((s) => s.settings.pageTurn)
-  const order = useData((s) => s.settings.tabOrder)
+  const layout = useData((s) => s.settings.layout)
+  const current = activeTab(layout, page)
   const { t } = useI18n()
   return (
-    <nav aria-label={t('tabs.label')} className="grid h-16 shrink-0 grid-cols-7 border-t-2 border-ink bg-paper">
-      {order.map((p, i) => {
-        const Icon = TAB_ICONS[p]
+    <nav
+      aria-label={t('tabs.label')}
+      className="grid h-16 shrink-0 border-t-2 border-ink bg-paper"
+      style={{ gridTemplateColumns: `repeat(${layout.tabs.length}, minmax(0, 1fr))` }}
+    >
+      {layout.tabs.map((p, i) => {
+        const Icon = PAGE_ICONS[p]
         const key = String(i + 1)
-        const active = page === p || (p === 'apps' && isAppPage(page))
+        const active = current === p
         const label = t(`page.${p}`)
         return (
           <button
@@ -154,7 +137,7 @@ export function TabBar(): React.JSX.Element {
             } ${active ? 'bg-ink text-paper' : 'bg-paper text-ink hover:bg-gray-1'}`}
           >
             <Icon size={22} />
-            <span>{label}</span>
+            <span className="max-w-full truncate px-1">{label}</span>
           </button>
         )
       })}

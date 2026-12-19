@@ -2,8 +2,6 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { htmlLang, LANGUAGE_NAMES, LOCALE_CODES, type MessageKey } from '@shared/i18n'
 import { ALL_DAY_ASK, ALL_DAY_REMIND } from '@shared/progress'
 import {
-  APP_PAGES,
-  TAB_PAGES,
   type AppInfo,
   type LanguageSetting,
   type Settings,
@@ -12,7 +10,8 @@ import {
   type UpdateStatus,
   type ValueSettingKey
 } from '@shared/types'
-import { ReorderList, Segmented, type SegmentOption } from '../components/Controls'
+import { Segmented, type SegmentOption } from '../components/Controls'
+import { LayoutEditor } from '../components/LayoutEditor'
 import { useNow } from '../hooks/useNow'
 import { useI18n, type I18n } from '../i18n'
 import { api, call } from '../lib/api'
@@ -244,40 +243,15 @@ function SubscriptionRow({ sub }: { sub: Subscription }): React.JSX.Element {
 }
 
 /** Sync folder: a folder that OneDrive / Google Drive / Dropbox keeps the same on every computer. */
-/** The order of the tabs and of the Apps tab's tiles. */
+/** Which pages are tabs and which open from the Apps tab. */
 function LayoutGroup(): React.JSX.Element {
   const { t } = useI18n()
-  const tabOrder = useData((s) => s.settings.tabOrder)
-  const appOrder = useData((s) => s.settings.appOrder)
-  const isDefault = tabOrder.join() === TAB_PAGES.join() && appOrder.join() === APP_PAGES.join()
   return (
     <Group title={t('settings.layout')}>
-      <Row label={t('set.tabOrder')} description={t('set.tabOrderDesc')}>
-        <ReorderList
-          label={t('set.tabOrder')}
-          items={tabOrder}
-          name={(p) => t(`page.${p}`)}
-          onChange={(next) => void updateSettings({ tabOrder: next })}
-        />
-      </Row>
-      <Row label={t('set.appOrder')} description={t('set.appOrderDesc')}>
-        <ReorderList
-          label={t('set.appOrder')}
-          items={appOrder}
-          name={(p) => t(`page.${p}`)}
-          onChange={(next) => void updateSettings({ appOrder: next })}
-        />
-      </Row>
-      <Row label={t('order.reset')} description={t('order.resetDesc')}>
-        <button
-          type="button"
-          className="btn btn-sm min-w-56"
-          disabled={isDefault}
-          onClick={() => void updateSettings({ tabOrder: [...TAB_PAGES], appOrder: [...APP_PAGES] })}
-        >
-          {t('order.reset')}
-        </button>
-      </Row>
+      <p className="py-3 text-sm text-gray-3">{t('layout.intro')}</p>
+      <div className="pb-3">
+        <LayoutEditor />
+      </div>
     </Group>
   )
 }
@@ -523,7 +497,7 @@ export function SettingsPage(): React.JSX.Element {
   ] as const
 
   const shortcuts: [string, string][] = [
-    ['1 – 7', t('shortcut.pages')],
+    ['1 – 9', t('shortcut.pages')],
     [',', t('shortcut.settings')],
     ['Esc', t('shortcut.closeSettings')],
     ['N', t('shortcut.newTask')],

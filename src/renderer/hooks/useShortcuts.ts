@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { APP_PAGES, type Page } from '@shared/types'
+import { inMore } from '@shared/layout'
 import { api } from '../lib/api'
 import { timer, useData } from '../store/data'
 import { closeSettings, navigate, requestFocus, useUi } from '../store/ui'
@@ -38,8 +38,9 @@ export function useShortcuts(): void {
       // A modal dialog (event editor, repeat options) handles its own keys.
       if (document.querySelector('dialog[open]')) return
 
-      // Keys 1–7 open the tabs in the order they are shown.
-      const tab = /^[1-9]$/.test(e.key) ? useData.getState().settings.tabOrder[Number(e.key) - 1] : undefined
+      // Keys 1–9 open the tabs in the order they are shown.
+      const layout = useData.getState().settings.layout
+      const tab = /^[1-9]$/.test(e.key) ? layout.tabs[Number(e.key) - 1] : undefined
       if (tab) {
         e.preventDefault()
         navigate(tab, pageTurn)
@@ -58,8 +59,8 @@ export function useShortcuts(): void {
             // Esc in the PDF reader goes back to the reading list.
             e.preventDefault()
             navigate('reading', pageTurn)
-          } else if ((APP_PAGES as readonly Page[]).includes(page)) {
-            // Esc in a mini app goes back to the Apps page.
+          } else if (inMore(layout, page)) {
+            // Esc in a page that opens from the Apps tab goes back to it.
             e.preventDefault()
             navigate('apps', pageTurn)
           }
