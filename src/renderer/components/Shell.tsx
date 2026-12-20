@@ -91,6 +91,16 @@ export function StatusBar(): React.JSX.Element {
       <div className="flex items-center justify-end gap-2">
         <TimerChip />
         <SavedIndicator />
+        <a
+          href="https://buymeacoffee.com/yashwant_kargwal"
+          target="_blank"
+          rel="noreferrer"
+          className="no-drag btn btn-sm h-8 min-h-8 px-2.5 font-sans"
+          aria-label="Buy_me_a_Coffee"
+          title="Buy ☕"
+        >
+          Buy me a Coffee
+        </a>
         <button
           type="button"
           className="icon-btn h-11"
