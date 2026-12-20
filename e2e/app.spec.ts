@@ -493,6 +493,7 @@ test('a PDF opens as a book, and its highlights, drawings and notes are kept', a
   await page.keyboard.press('ArrowRight')
   await expect(page.getByTestId('reader-page-input')).toHaveValue('2')
   await expect(pdfPage.locator('.textLayer')).toContainText('Chapter Two')
+  await expect(page.getByTestId('refresh-overlay')).toHaveCount(0)
 
   // Highlighter: select words, let go.
   await page.keyboard.press('h')
